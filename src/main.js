@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import credentialsData from './data/credentials.json';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 gsap.registerPlugin(ScrollTrigger);
@@ -185,6 +186,8 @@ const wrapper = document.getElementById('smooth-wrapper');
 const svgOverlay = document.getElementById('red-string-svg');
 const trackPath = document.getElementById('red-string-track');
 const activePath = document.getElementById('red-string-path');
+const topTrackPath = document.getElementById('red-string-top-track');
+const topActivePath = document.getElementById('red-string-top');
 const tipCircle = document.getElementById('red-string-tip');
 
 let stringScrollTrigger = null;
@@ -223,6 +226,7 @@ function setupRedString() {
   const isMobile = window.innerWidth <= 960;
   // Anchor cleanly at the top of #about (right where the pinned hero exits)
   const aboutSection = document.getElementById('about');
+  const portraitFrame = document.getElementById('profile-portrait-frame');
   const wrapRect = wrapper.getBoundingClientRect();
   let start = getAnchorPoint('start');
   if (aboutSection) {
@@ -238,41 +242,109 @@ function setupRedString() {
 
   if (!start || !finale) return;
 
-  const points = [start, { x: start.x, y: start.y + 90 }];
-  if (about) points.push(about);
-
+  // Compute remaining page points after #about
+  const tailPoints = [];
   if (!isMobile) {
     ['p1', 'p2', 'p3', 'p4'].forEach((id) => {
       const pt = getAnchorPoint(id);
       const row = document.querySelector(`[data-thread-anchor="${id}"]`)?.closest('.project-row');
       if (pt && row && !row.classList.contains('is-hidden')) {
-        points.push(pt);
+        tailPoints.push(pt);
       }
     });
   }
-
-  if (stack) points.push(stack);
+  if (stack) tailPoints.push(stack);
 
   const handsFrame = document.getElementById('hands-photo-frame');
   let endPoint = finale;
   if (handsFrame) {
-    const wrapRect = wrapper.getBoundingClientRect();
     const hRect = handsFrame.getBoundingClientRect();
     endPoint = {
       x: hRect.left - wrapRect.left + hRect.width / 2,
       y: hRect.top - wrapRect.top + hRect.height * 0.28
     };
   }
-  points.push({ x: endPoint.x, y: endPoint.y - 75 });
-  points.push(endPoint);
+  tailPoints.push({ x: endPoint.x, y: endPoint.y - 75 });
+  tailPoints.push(endPoint);
 
-  const d = buildSmoothBezierPath(points);
-  trackPath.setAttribute('d', d);
-  activePath.setAttribute('d', d);
+  let topD = '';
+  let mainD = '';
 
-  const totalLength = activePath.getTotalLength();
-  activePath.style.strokeDasharray = `${totalLength}`;
-  activePath.style.strokeDashoffset = `${totalLength}`;
+  if (portraitFrame && !isMobile) {
+    const pRect = portraitFrame.getBoundingClientRect();
+    const pLeft = pRect.left - wrapRect.left;
+    const pRight = pRect.right - wrapRect.left;
+    const pTop = pRect.top - wrapRect.top;
+    const pW = pRect.width;
+    const pH = pRect.height;
+
+    // 1. Upper path: drops from hero center, drapes organically past headline, tucks BEHIND right edge of photo
+    const entryX = pRight + 1;
+    const entryY = pTop + pH * 0.67;
+    const s1x = start.x + 28;
+    const s1y = pTop + pH * 0.22;
+    const s2x = pRight + 92;
+    const s2y = pTop + pH * 0.56;
+    topD = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${s1x.toFixed(1)} ${s1y.toFixed(1)}, ${s2x.toFixed(1)} ${s2y.toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+
+    // 2. Lower path: emerges from behind LEFT edge, loops silk-like left, crosses IN FRONT across lower photo, drapes down into work
+    const exitX = pLeft - 1;
+    const exitY = pTop + pH * 0.7;
+    const loopCtrl1X = pLeft - 74;
+    const loopCtrl1Y = pTop + pH * 0.71;
+    const loopCtrl2X = pLeft - 72;
+    const loopCtrl2Y = pTop + pH * 0.81;
+    const loopEndX = pLeft - 6;
+    const loopEndY = pTop + pH * 0.815;
+
+    const frontEndX = pRight + 150;
+    const frontEndY = pTop + pH * 0.92;
+    const frontCtrl1X = pLeft + pW * 0.45;
+    const frontCtrl1Y = pTop + pH * 0.82;
+    const frontCtrl2X = pRight + 62;
+    const frontCtrl2Y = pTop + pH * 0.855;
+
+    const dropDownX = pRight + 185;
+    const dropDownY = pTop + pH + 140;
+
+    mainD =
+      `M ${exitX.toFixed(1)} ${exitY.toFixed(1)} ` +
+      `C ${loopCtrl1X.toFixed(1)} ${loopCtrl1Y.toFixed(1)}, ${loopCtrl2X.toFixed(1)} ${loopCtrl2Y.toFixed(1)}, ${loopEndX.toFixed(1)} ${loopEndY.toFixed(1)} ` +
+      `C ${frontCtrl1X.toFixed(1)} ${frontCtrl1Y.toFixed(1)}, ${frontCtrl2X.toFixed(1)} ${frontCtrl2Y.toFixed(1)}, ${frontEndX.toFixed(1)} ${frontEndY.toFixed(1)} ` +
+      `C ${(frontEndX + 28).toFixed(1)} ${(frontEndY + 55).toFixed(1)}, ${(dropDownX - 10).toFixed(1)} ${(dropDownY - 55).toFixed(1)}, ${dropDownX.toFixed(1)} ${dropDownY.toFixed(1)}`;
+
+    const restPoints = [{ x: dropDownX, y: dropDownY }, ...tailPoints];
+    for (let i = 0; i < restPoints.length - 1; i++) {
+      const p0 = restPoints[i];
+      const p1 = restPoints[i + 1];
+      const midY = (p0.y + p1.y) / 2;
+      mainD += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+  } else {
+    const points = [start, { x: start.x, y: start.y + 90 }];
+    if (about) points.push(about);
+    points.push(...tailPoints);
+    mainD = buildSmoothBezierPath(points);
+  }
+
+  if (topTrackPath && topActivePath) {
+    topTrackPath.setAttribute('d', topD);
+    topActivePath.setAttribute('d', topD);
+  }
+  trackPath.setAttribute('d', mainD);
+  activePath.setAttribute('d', mainD);
+
+  const topLength = topActivePath && topD ? topActivePath.getTotalLength() : 0;
+  const mainLength = activePath.getTotalLength();
+  const gapLength = topLength > 0 ? 110 : 0; // Brief beat as thread wraps behind photo
+  const combinedLength = topLength + gapLength + mainLength;
+
+  if (topActivePath) {
+    topActivePath.style.strokeDasharray = `${topLength}`;
+    topActivePath.style.strokeDashoffset = `${topLength}`;
+  }
+  activePath.style.strokeDasharray = `${mainLength}`;
+  activePath.style.strokeDashoffset = `${mainLength}`;
 
   if (stringScrollTrigger) stringScrollTrigger.kill();
 
@@ -284,12 +356,24 @@ function setupRedString() {
     scrub: 0.35,
     onUpdate: (self) => {
       const progress = self.progress;
-      const drawLen = totalLength * progress;
-      activePath.style.strokeDashoffset = `${totalLength - drawLen}`;
+      const drawn = combinedLength * progress;
+
+      if (topActivePath && topLength > 0) {
+        const topDrawn = Math.min(topLength, drawn);
+        topActivePath.style.strokeDashoffset = `${topLength - topDrawn}`;
+      }
+
+      const mainDrawn = Math.max(0, Math.min(mainLength, drawn - topLength - gapLength));
+      activePath.style.strokeDashoffset = `${mainLength - mainDrawn}`;
 
       if (tipCircle) {
-        if (progress > 0.005 && progress < 0.995) {
-          const pt = activePath.getPointAtLength(drawLen);
+        if (drawn > 0 && drawn < topLength && topActivePath) {
+          const pt = topActivePath.getPointAtLength(drawn);
+          tipCircle.setAttribute('cx', pt.x);
+          tipCircle.setAttribute('cy', pt.y);
+          tipCircle.setAttribute('opacity', '1');
+        } else if (mainDrawn > 0 && mainDrawn < mainLength) {
+          const pt = activePath.getPointAtLength(mainDrawn);
           tipCircle.setAttribute('cx', pt.x);
           tipCircle.setAttribute('cy', pt.y);
           tipCircle.setAttribute('opacity', '1');
@@ -329,13 +413,75 @@ document.querySelectorAll('.toggle-detail-btn').forEach((btn) => {
   });
 });
 
-// 7. Interactive Credentials Filter & About Terminal Tabs
+// 7. JSON-Driven Tilted Editorial Credentials Deck (src/data/credentials.json)
+const DECK_THEMES = ['dark', 'light', 'accent'];
+const DECK_TILTS = [-4.2, 3.1, -2.8, 4.0, -3.5, 2.6];
+const DECK_SHIFTS = [34, -38, 26, -30, 38, -24];
+
+function renderCredentialsDeck() {
+  const deck = document.getElementById('credentials-deck');
+  if (!deck || !Array.isArray(credentialsData)) return;
+
+  deck.innerHTML = '';
+  credentialsData.forEach((item, idx) => {
+    const theme = item.theme || DECK_THEMES[idx % DECK_THEMES.length];
+    const tilt = DECK_TILTS[idx % DECK_TILTS.length];
+    const shiftX = DECK_SHIFTS[idx % DECK_SHIFTS.length];
+    const num = item.id || String(idx + 1).padStart(2, '0');
+    const type = item.type || 'cert';
+    const verifyHref = item.verifyUrl || '#finale';
+    const isExternal = /^https?:\/\//i.test(verifyHref);
+
+    const card = document.createElement('article');
+    card.className = `deck-card theme-${theme}`;
+    card.dataset.credType = type;
+    card.style.setProperty('--tilt', `${tilt}deg`);
+    card.style.setProperty('--shift-x', `${shiftX}px`);
+
+    card.innerHTML = `
+      <div class="deck-top">
+        <div class="deck-top-left">
+          <span class="deck-dot" aria-hidden="true"></span>
+          <span class="mono deck-kicker">${item.category || 'Credential'}</span>
+        </div>
+        <span class="mono deck-year">${item.year || ''}</span>
+      </div>
+      <div class="deck-main">
+        <div>
+          <span class="mono deck-num">No. ${num}</span>
+          <h3 class="deck-title">${item.title || ''}</h3>
+          <p class="deck-note">${item.note || ''}</p>
+        </div>
+        ${item.highlight ? `<div class="deck-highlight">${item.highlight}</div>` : ''}
+      </div>
+      <div class="deck-footer">
+        <div class="deck-meta-group">
+          <span class="mono deck-issuer">${item.issuer || ''}</span>
+          ${item.credentialId ? `<span class="mono deck-id">${item.credentialId}</span>` : ''}
+        </div>
+        <a href="${verifyHref}"${isExternal ? ' target="_blank" rel="noreferrer"' : ''} class="deck-verify mono">
+          ${item.verifyLabel || 'Verify'} &nearr;
+        </a>
+      </div>
+    `;
+
+    deck.appendChild(card);
+
+    if (cursorRing) {
+      card.addEventListener('mouseenter', () => cursorRing.classList.add('hovered'));
+      card.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
+    }
+  });
+}
+
+renderCredentialsDeck();
+
 document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#cred-filters .filter-btn').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     const type = btn.dataset.cred;
-    document.querySelectorAll('.cert-frame').forEach((card) => {
+    document.querySelectorAll('.deck-card').forEach((card) => {
       const match = type === 'all' || card.dataset.credType === type;
       card.classList.toggle('is-hidden', !match);
     });

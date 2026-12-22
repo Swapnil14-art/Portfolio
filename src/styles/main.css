@@ -1240,3 +1240,397 @@ code {
     max-width: 360px;
   }
 }
+
+/* =========================================================
+   03. CREDENTIALS: TILTED EDITORIAL SLIDE DECK (JSON-DRIVEN)
+   ========================================================= */
+.cred-deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0 3.5rem;
+}
+
+.deck-card {
+  --tilt: 0deg;
+  --shift-x: 0px;
+  position: relative;
+  width: min(760px, 92vw);
+  min-height: 295px;
+  margin-top: -2.2rem;
+  border-radius: 12px;
+  padding: 1.65rem 2.1rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: translateX(var(--shift-x)) rotate(var(--tilt));
+  transform-origin: center center;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, z-index 0s;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+  will-change: transform;
+}
+
+.deck-card:first-child {
+  margin-top: 0;
+}
+
+.deck-card.is-hidden {
+  display: none;
+}
+
+.deck-card:hover {
+  transform: translateX(0px) rotate(0deg) scale(1.025) translateY(-10px);
+  z-index: 25;
+  box-shadow: 0 40px 85px rgba(0, 0, 0, 0.72);
+}
+
+/* Dark greyscale tones with subtle, natural off-camera crimson rim light from one side */
+.deck-card.theme-dark {
+  background:
+    radial-gradient(ellipse 68% 120% at 0% 50%, rgba(196, 30, 36, 0.14) 0%, rgba(196, 30, 36, 0.03) 42%, transparent 72%),
+    #111111;
+  color: #e8e6e2;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left-color: rgba(196, 30, 36, 0.34);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58), -18px 0 48px rgba(196, 30, 36, 0.07);
+}
+
+.deck-card.theme-light {
+  background:
+    radial-gradient(ellipse 68% 120% at 100% 50%, rgba(196, 30, 36, 0.13) 0%, rgba(196, 30, 36, 0.03) 42%, transparent 72%),
+    #1c1c1c;
+  color: #eae8e4;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-right-color: rgba(196, 30, 36, 0.32);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58), 18px 0 48px rgba(196, 30, 36, 0.065);
+}
+
+.deck-card.theme-accent {
+  background:
+    radial-gradient(ellipse 68% 120% at 0% 45%, rgba(196, 30, 36, 0.16) 0%, rgba(196, 30, 36, 0.04) 40%, transparent 70%),
+    #262626;
+  color: #f0eee9;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left-color: rgba(196, 30, 36, 0.38);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58), -18px 0 52px rgba(196, 30, 36, 0.08);
+}
+
+.deck-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: rgba(128, 128, 128, 0.28);
+}
+
+.deck-top-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.deck-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.deck-kicker {
+  font-size: 0.6rem;
+  opacity: 0.72;
+}
+
+.deck-year {
+  font-size: 0.6rem;
+  opacity: 0.72;
+}
+
+.deck-main {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.75rem;
+  align-items: end;
+  padding: 1.65rem 0;
+}
+
+.deck-num {
+  display: block;
+  font-size: 0.6rem;
+  opacity: 0.55;
+  margin-bottom: 0.45rem;
+}
+
+.deck-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  margin-bottom: 0.65rem;
+}
+
+.deck-note {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  opacity: 0.76;
+  max-width: 50ch;
+}
+
+.deck-highlight {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1;
+  opacity: 0.88;
+  white-space: nowrap;
+}
+
+.deck-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.28);
+}
+
+.deck-meta-group {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.deck-issuer,
+.deck-id {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.deck-verify {
+  font-size: 0.62rem;
+  color: inherit;
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.deck-verify:hover {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .deck-card {
+    width: 100%;
+    margin-top: -1rem;
+    padding: 1.35rem 1.35rem 1.5rem;
+    --shift-x: 0px !important;
+  }
+
+  .deck-main {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* =========================================================
+   03. CREDENTIALS: TILTED EDITORIAL SLIDE DECK (JSON-DRIVEN)
+   ========================================================= */
+.cred-deck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0 3.5rem;
+}
+
+.deck-card {
+  --tilt: 0deg;
+  --shift-x: 0px;
+  position: relative;
+  width: min(760px, 92vw);
+  min-height: 295px;
+  margin-top: -2.2rem;
+  border-radius: 12px;
+  padding: 1.65rem 2.1rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: translateX(var(--shift-x)) rotate(var(--tilt));
+  transform-origin: center center;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, z-index 0s;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+  will-change: transform;
+}
+
+.deck-card:first-child {
+  margin-top: 0;
+}
+
+.deck-card.is-hidden {
+  display: none;
+}
+
+.deck-card:hover {
+  transform: translateX(0px) rotate(0deg) scale(1.025) translateY(-10px);
+  z-index: 25;
+  box-shadow: 0 40px 85px rgba(0, 0, 0, 0.72);
+}
+
+/* Dark greyscale tones with subtle, natural off-camera crimson rim light from one side */
+.deck-card.theme-dark {
+  background:
+    radial-gradient(ellipse 68% 120% at 0% 50%, rgba(196, 30, 36, 0.14) 0%, rgba(196, 30, 36, 0.03) 42%, transparent 72%),
+    #111111;
+  color: #e8e6e2;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left-color: rgba(196, 30, 36, 0.34);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58), -18px 0 48px rgba(196, 30, 36, 0.07);
+}
+
+.deck-card.theme-light {
+  background:
+    radial-gradient(ellipse 68% 120% at 100% 50%, rgba(196, 30, 36, 0.13) 0%, rgba(196, 30, 36, 0.03) 42%, transparent 72%),
+    #1c1c1c;
+  color: #eae8e4;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-right-color: rgba(196, 30, 36, 0.32);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58), 18px 0 48px rgba(196, 30, 36, 0.065);
+}
+
+.deck-card.theme-accent {
+  background:
+    radial-gradient(ellipse 68% 120% at 0% 45%, rgba(196, 30, 36, 0.16) 0%, rgba(196, 30, 36, 0.04) 40%, transparent 70%),
+    #262626;
+  color: #f0eee9;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left-color: rgba(196, 30, 36, 0.38);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58), -18px 0 52px rgba(196, 30, 36, 0.08);
+}
+
+.deck-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: rgba(128, 128, 128, 0.28);
+}
+
+.deck-top-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.deck-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.deck-kicker {
+  font-size: 0.6rem;
+  opacity: 0.72;
+}
+
+.deck-year {
+  font-size: 0.6rem;
+  opacity: 0.72;
+}
+
+.deck-main {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.75rem;
+  align-items: end;
+  padding: 1.65rem 0;
+}
+
+.deck-num {
+  display: block;
+  font-size: 0.6rem;
+  opacity: 0.55;
+  margin-bottom: 0.45rem;
+}
+
+.deck-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  margin-bottom: 0.65rem;
+}
+
+.deck-note {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  opacity: 0.76;
+  max-width: 50ch;
+}
+
+.deck-highlight {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1;
+  opacity: 0.88;
+  white-space: nowrap;
+}
+
+.deck-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.28);
+}
+
+.deck-meta-group {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.deck-issuer,
+.deck-id {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.deck-verify {
+  font-size: 0.62rem;
+  color: inherit;
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.deck-verify:hover {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .deck-card {
+    width: 100%;
+    margin-top: -1rem;
+    padding: 1.35rem 1.35rem 1.5rem;
+    --shift-x: 0px !important;
+  }
+
+  .deck-main {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}

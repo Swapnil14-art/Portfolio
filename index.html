@@ -42,6 +42,9 @@
           </feMerge>
         </filter>
       </defs>
+      <path id="red-string-top-track" fill="none" stroke="rgba(196, 30, 36, 0.1)" stroke-width="1.2" />
+      <path id="red-string-top" fill="none" stroke="#c41e24" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" filter="url(#thread-glow)" />
       <path id="red-string-track" fill="none" stroke="rgba(196, 30, 36, 0.1)" stroke-width="1.2" />
       <path id="red-string-path" fill="none" stroke="#c41e24" stroke-width="2.2" stroke-linecap="round"
         stroke-linejoin="round" filter="url(#thread-glow)" />
@@ -323,74 +326,8 @@
           </div>
         </div>
 
-        <div class="archive-grid">
-          <article class="archival-plate cert-frame reveal-up" data-cred-type="achieve">
-            <div class="archival-mat">
-              <div class="archival-meta">
-                <span class="mono">No. 01 &mdash; Achievement</span>
-                <span class="mono">2026</span>
-              </div>
-              <h3 class="archival-title">1st Place, National Collegiate Hackathon</h3>
-              <p class="archival-note">
-                Built a distributed incident responder in 36 hours across a field of 180+ teams.
-              </p>
-              <div class="archival-footer">
-                <span class="mono archival-issuer">Hackathon Jury</span>
-                <a href="#finale" class="text-link mono">Verify &nearr;</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="archival-plate cert-frame reveal-up" data-cred-type="cert">
-            <div class="archival-mat">
-              <div class="archival-meta">
-                <span class="mono">No. 02 &mdash; Certification</span>
-                <span class="mono">2026</span>
-              </div>
-              <h3 class="archival-title">AWS Certified Cloud Practitioner</h3>
-              <p class="archival-note">
-                Cloud architecture, IAM security, networking, and serverless compute fundamentals.
-              </p>
-              <div class="archival-footer">
-                <span class="mono archival-issuer">Amazon Web Services</span>
-                <a href="#finale" class="text-link mono">Verify &nearr;</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="archival-plate cert-frame reveal-up" data-cred-type="achieve">
-            <div class="archival-mat">
-              <div class="archival-meta">
-                <span class="mono">No. 03 &mdash; Honors</span>
-                <span class="mono">2025</span>
-              </div>
-              <h3 class="archival-title">Dean&rsquo;s List &amp; Top 5% Engineering Cohort</h3>
-              <p class="archival-note">
-                Recognized across consecutive semesters for systems programming and algorithms.
-              </p>
-              <div class="archival-footer">
-                <span class="mono archival-issuer">College of Engineering</span>
-                <a href="#finale" class="text-link mono">Transcript &nearr;</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="archival-plate cert-frame reveal-up" data-cred-type="cert">
-            <div class="archival-mat">
-              <div class="archival-meta">
-                <span class="mono">No. 04 &mdash; Specialization</span>
-                <span class="mono">2025</span>
-              </div>
-              <h3 class="archival-title">Full-Stack Architecture &amp; ML Foundations</h3>
-              <p class="archival-note">
-                Production React architecture, API security, and neural network foundations.
-              </p>
-              <div class="archival-footer">
-                <span class="mono archival-issuer">Meta &amp; DeepLearning.AI</span>
-                <a href="#finale" class="text-link mono">Verify &nearr;</a>
-              </div>
-            </div>
-          </article>
+        <div class="cred-deck" id="credentials-deck" aria-live="polite">
+          <!-- Dynamically rendered from src/data/credentials.json -->
         </div>
 
         <div class="thread-anchor stack-anchor" data-thread-anchor="stack"></div>
