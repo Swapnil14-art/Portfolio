@@ -59,7 +59,7 @@ if (cursorDot && cursorRing && window.matchMedia('(hover: hover)').matches) {
   };
   renderCursor();
 
-  document.querySelectorAll('a, button, label, .project-card, .cred-card').forEach((el) => {
+  document.querySelectorAll('a, button, label, .work-row-trigger, .archival-plate').forEach((el) => {
     el.addEventListener('mouseenter', () => cursorRing.classList.add('hovered'));
     el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
   });
@@ -186,8 +186,6 @@ const svgOverlay = document.getElementById('red-string-svg');
 const trackPath = document.getElementById('red-string-track');
 const activePath = document.getElementById('red-string-path');
 const tipCircle = document.getElementById('red-string-tip');
-const navFill = document.getElementById('nav-progress-fill');
-const navPct = document.getElementById('nav-progress-pct');
 
 let stringScrollTrigger = null;
 
@@ -320,10 +318,14 @@ document.querySelectorAll('#project-filters .filter-btn').forEach((btn) => {
 
 document.querySelectorAll('.toggle-detail-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const card = btn.closest('.project-card');
-    if (!card) return;
-    const expanded = card.classList.toggle('expanded');
-    btn.textContent = expanded ? 'ARCHITECTURE −' : 'ARCHITECTURE +';
+    const row = btn.closest('.work-row');
+    if (!row) return;
+    const expanded = row.classList.toggle('expanded');
+    btn.setAttribute('aria-expanded', String(expanded));
+    setTimeout(() => {
+      setupRedString();
+      ScrollTrigger.refresh();
+    }, 320);
   });
 });
 
@@ -399,18 +401,6 @@ gsap.utils.toArray('.butterfly-ambient').forEach((bf, idx) => {
       scrub: true
     }
   });
-});
-
-// 10. Global Page Progress Indicator
-ScrollTrigger.create({
-  trigger: document.body,
-  start: 'top top',
-  end: 'bottom bottom',
-  onUpdate: (self) => {
-    const pct = Math.round(self.progress * 100);
-    if (navFill) navFill.style.width = `${pct}%`;
-    if (navPct) navPct.textContent = `${String(pct).padStart(2, '0')}%`;
-  }
 });
 
 // 11. Reveal Animations

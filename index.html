@@ -4,61 +4,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio — Software Engineer &amp; Builder</title>
+  <title>Swapnil Singh — Software Engineer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
 
 <body>
-  <!-- Subtle film grain & custom editorial cursor -->
+  <!-- Subtle analog film grain & minimal cursor -->
   <div class="film-grain" aria-hidden="true"></div>
   <div class="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-ring" aria-hidden="true"></div>
 
-  <!-- Minimalist Editorial Navigation -->
+  <!-- Quiet Editorial Navigation -->
   <header class="site-header">
-
-    <div class="thread-progress-pill" aria-hidden="true">
-      <span class="mono">THREAD</span>
-      <span class="progress-bar-track">
-        <span class="progress-bar-fill" id="nav-progress-fill"></span>
-      </span>
-      <span class="mono" id="nav-progress-pct">00%</span>
-    </div>
-
-    <nav class="site-nav">
-      <a href="#about" class="nav-link mono">01. ABOUT</a>
-      <a href="#work" class="nav-link mono">02. WORK</a>
-      <a href="#credentials" class="nav-link mono">03. CREDENTIALS</a>
-      <a href="#resume" class="nav-link mono">04. RESUME</a>
-      <a href="#finale" class="nav-link mono">05. CONNECT</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#about" class="nav-link mono">01. About</a>
+      <a href="#work" class="nav-link mono">02. Work</a>
+      <a href="#credentials" class="nav-link mono">03. Credentials</a>
+      <a href="#resume" class="nav-link mono">04. Resume</a>
+      <a href="#finale" class="nav-link mono">05. Connect</a>
     </nav>
   </header>
 
-  <!-- Main Scroll Container -->
   <main id="smooth-wrapper">
     <!-- Continuous Red String SVG Overlay -->
     <svg id="red-string-svg" class="red-string-overlay" aria-hidden="true">
       <defs>
         <filter id="thread-glow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feGaussianBlur stdDeviation="2.8" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
       </defs>
-      <path id="red-string-track" fill="none" stroke="rgba(201, 32, 38, 0.12)" stroke-width="1.5" />
-      <path id="red-string-path" fill="none" stroke="#c92026" stroke-width="2.6" stroke-linecap="round"
+      <path id="red-string-track" fill="none" stroke="rgba(196, 30, 36, 0.1)" stroke-width="1.2" />
+      <path id="red-string-path" fill="none" stroke="#c41e24" stroke-width="2.2" stroke-linecap="round"
         stroke-linejoin="round" filter="url(#thread-glow)" />
-      <circle id="red-string-tip" r="4.5" fill="#ef4444" filter="url(#thread-glow)" opacity="0" />
+      <circle id="red-string-tip" r="3.5" fill="#e03138" filter="url(#thread-glow)" opacity="0" />
     </svg>
 
-    <!-- SECTION 1: HERO WITH SCROLL-TRIGGERED FALLING RED STRING VIDEO -->
+    <!-- HERO: SCROLL-TRIGGERED 48-FRAME RED STRING INTRO -->
     <section id="hero" class="hero-section">
       <div class="hero-video-wrap">
         <canvas id="hero-canvas" class="hero-video" aria-label="Scroll-triggered falling red string intro"></canvas>
@@ -68,7 +58,7 @@
       <div class="hero-hud">
         <div class="hero-bottom-bar">
           <div class="hero-title-block">
-            <p class="mono eyebrow">00 // THE ORIGIN</p>
+            <p class="mono eyebrow">00 &mdash; The Origin</p>
             <h1 class="hero-headline">
               Engineering systems<br />
               <em>with human resonance.</em>
@@ -76,7 +66,7 @@
           </div>
 
           <div class="hero-scroll-cue" id="hero-scroll-cue">
-            <span class="mono">SCROLL TO DROP THE STRING</span>
+            <span class="mono">Scroll</span>
             <div class="cue-line">
               <span class="cue-pulse"></span>
             </div>
@@ -87,86 +77,64 @@
       <div class="thread-anchor hero-exit-anchor" data-thread-anchor="start"></div>
     </section>
 
-    <!-- SECTION 2: PROFILE & PORTRAIT -->
+    <!-- 01. ABOUT: OPEN MONOGRAPH SPREAD -->
     <section id="about" class="section about-section">
-      <!-- Seamlessly blended butterfly video #1 -->
       <div class="butterfly-ambient butterfly-about" aria-hidden="true">
         <video class="butterfly-video" src="/media/butterfly.mp4" autoplay loop muted playsinline></video>
       </div>
 
       <div class="container">
-        <div class="profile-layout">
-          <!-- Left: Editorial Portrait Frame (Drop profile.jpg into media/) -->
-          <figure class="profile-portrait-col reveal-up">
-            <div class="profile-portrait-frame" id="profile-portrait-frame">
+        <div class="spread-grid">
+          <figure class="plate-col reveal-up">
+            <div class="plate-frame" id="profile-portrait-frame">
               <img id="profile-photo-img" class="profile-photo-img" src="/media/profile.jpg"
                 alt="Portrait of Swapnil Singh" />
               <div class="profile-photo-placeholder" id="profile-photo-placeholder" aria-hidden="true">
-                <span class="placeholder-crosshair"></span>
-                <span class="mono placeholder-code">PORTRAIT // 4:5</span>
-                <span class="mono placeholder-hint">Add photo at media/profile.jpg</span>
-              </div>
-              <div class="portrait-caption">
-                <span class="mono">SWAPNIL SINGH</span>
-                <span class="mono portrait-year">SWE &rsquo;27</span>
+                <span class="mono placeholder-code">FIG. 01</span>
+                <span class="mono placeholder-hint">media/profile.jpg</span>
               </div>
             </div>
-            <div class="portrait-actions">
-              <label class="portrait-upload-btn mono" for="profile-photo-input">
-                ↑ PREVIEW PHOTO
-              </label>
+            <figcaption class="plate-caption">
+              <span class="mono">Fig. 01 &mdash; Swapnil Singh</span>
+              <label class="text-action mono" for="profile-photo-input">Replace photo</label>
               <input type="file" id="profile-photo-input" accept="image/*" hidden />
-            </div>
+            </figcaption>
           </figure>
 
-          <!-- Right: Crisp Editorial Bio & Structured Details -->
-          <div class="profile-details-col reveal-up">
-            <span class="mono section-index">01 // PROFILE</span>
-            <h2 class="profile-name">
-              Swapnil Singh<br />
-              <em>Software Engineer.</em>
+          <div class="bio-col reveal-up">
+            <span class="mono section-index">01 &mdash; About</span>
+            <h2 class="display-title">
+              Swapnil Singh,<br />
+              <em>software engineer.</em>
             </h2>
-            <p class="profile-bio">
+            <p class="editorial-lead">
               Undergraduate software engineering student focused on backend systems, full-stack
-              products, and thoughtful interface engineering. I care about clean architecture,
-              reliable performance, and details that hold up in production.
+              products, and quiet, intentional interfaces. I prefer simple architectures that stay
+              fast and legible under real load.
             </p>
 
-            <dl class="profile-info-grid">
-              <div class="info-cell">
-                <dt class="mono info-label">EDUCATION</dt>
-                <dd class="info-value">B.Tech / B.S. in Software Engineering</dd>
+            <dl class="ledger-table">
+              <div class="ledger-line">
+                <dt class="mono">Education</dt>
+                <dd>B.Tech / B.S. in Software Engineering</dd>
               </div>
-              <div class="info-cell">
-                <dt class="mono info-label">COHORT</dt>
-                <dd class="info-value">Undergraduate &middot; Class of 2027</dd>
+              <div class="ledger-line">
+                <dt class="mono">Cohort</dt>
+                <dd>Undergraduate &middot; Class of 2027</dd>
               </div>
-              <div class="info-cell">
-                <dt class="mono info-label">FOCUS</dt>
-                <dd class="info-value">Backend Systems &amp; Full-Stack Web</dd>
+              <div class="ledger-line">
+                <dt class="mono">Focus</dt>
+                <dd>Distributed Backends &amp; Full-Stack Web</dd>
               </div>
-              <div class="info-cell">
-                <dt class="mono info-label">STATUS</dt>
-                <dd class="info-value status-active">
-                  <span class="pulse-dot"></span> Open to Internships &amp; Collabs
-                </dd>
+              <div class="ledger-line">
+                <dt class="mono">Availability</dt>
+                <dd>Open to Summer 2027 internships &amp; open source</dd>
+              </div>
+              <div class="ledger-line">
+                <dt class="mono">Stack</dt>
+                <dd>TypeScript, Go, Python, C++, React, Next.js, PostgreSQL, Redis, Docker</dd>
               </div>
             </dl>
-
-            <div class="profile-stack-row">
-              <span class="mono info-label">CORE STACK</span>
-              <div class="profile-chips">
-                <span class="chip mono">TypeScript</span>
-                <span class="chip mono">Go</span>
-                <span class="chip mono">Python</span>
-                <span class="chip mono">C++</span>
-                <span class="chip mono">React</span>
-                <span class="chip mono">Next.js</span>
-                <span class="chip mono">PostgreSQL</span>
-                <span class="chip mono">Redis</span>
-                <span class="chip mono">Docker</span>
-              </div>
-            </div>
 
             <div class="thread-anchor about-anchor" data-thread-anchor="about"></div>
           </div>
@@ -174,362 +142,316 @@
       </div>
     </section>
 
-    <!-- SECTION 3: INTERACTIVE WORK INDEX (Inspired by Jett) -->
+    <!-- 02. WORK: RULED EDITORIAL INDEX -->
     <section id="work" class="section work-section">
       <div class="butterfly-ambient butterfly-work" aria-hidden="true">
         <video class="butterfly-video" src="/media/butterfly.mp4" autoplay loop muted playsinline></video>
       </div>
 
       <div class="container">
-        <div class="section-header-split reveal-mask">
+        <div class="section-top-row reveal-up">
           <div>
-            <span class="mono section-index">02 // SELECTED WORKS</span>
-            <h2 class="section-title">Projects threaded through <em>scale</em> &amp; <em>design</em>.</h2>
+            <span class="mono section-index">02 &mdash; Selected Work</span>
+            <h2 class="display-title">
+              Built for <em>clarity</em> &amp; <em>scale.</em>
+            </h2>
           </div>
-          <div class="filter-pills" id="project-filters">
-            <button class="filter-btn mono active" data-filter="all">ALL</button>
-            <button class="filter-btn mono" data-filter="systems">SYSTEMS</button>
-            <button class="filter-btn mono" data-filter="ai">AI &amp; TOOLS</button>
-            <button class="filter-btn mono" data-filter="web">REAL-TIME WEB</button>
+
+          <div class="text-filters" id="project-filters" role="tablist" aria-label="Filter projects">
+            <button class="filter-btn mono active" data-filter="all" type="button">All</button>
+            <button class="filter-btn mono" data-filter="systems" type="button">Systems</button>
+            <button class="filter-btn mono" data-filter="ai" type="button">AI &amp; Tools</button>
+            <button class="filter-btn mono" data-filter="web" type="button">Web</button>
           </div>
         </div>
 
-        <div class="projects-timeline">
-          <!-- Project 01 -->
-          <article class="project-row project-left reveal-up" data-category="systems">
-            <div class="project-card tilt-card">
-              <div class="window-chrome">
-                <div class="window-dots"><span></span><span></span><span></span></div>
-                <span class="mono window-url">chronos.engine // go-redis</span>
-                <span class="mono window-live">● LIVE</span>
-              </div>
-              <div class="project-meta">
-                <span class="mono project-num">01</span>
-                <span class="mono project-year">2026 // SYSTEMS &amp; INFRA</span>
-              </div>
-              <h3 class="project-title">Chronos — Distributed Task Scheduler</h3>
-              <p class="project-desc">
-                A fault-tolerant job queue and cron engine built with Go and Redis Streams, featuring
-                consistent hashing, dead-letter retries, and a real-time observability dashboard.
-              </p>
-              <div class="project-expandable">
-                <p class="mono expand-detail">
-                  ▸ IMPACT: Handled 12,000+ jobs/sec in load tests with sub-18ms p99 dispatch latency.
+        <div class="work-index">
+          <!-- Row 01 -->
+          <article class="work-row project-row reveal-up" data-category="systems">
+            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
+              <span class="mono work-num">01</span>
+              <span class="work-name">Chronos</span>
+              <span class="work-subtitle">Distributed Task Scheduler</span>
+              <span class="mono work-meta">Systems &middot; 2026</span>
+              <span class="mono work-toggle">+</span>
+            </button>
+            <div class="work-row-panel">
+              <div class="work-panel-inner">
+                <p class="work-desc">
+                  Fault-tolerant job queue and cron engine built with Go and Redis Streams,
+                  featuring consistent hashing, dead-letter retries, and a live observability view.
                 </p>
-              </div>
-              <div class="project-tags">
-                <span class="tag mono">Go</span>
-                <span class="tag mono">Redis</span>
-                <span class="tag mono">gRPC</span>
-                <span class="tag mono">Docker</span>
-              </div>
-              <div class="project-links">
-                <button class="project-link mono toggle-detail-btn" type="button">ARCHITECTURE +</button>
-                <a href="https://github.com" target="_blank" rel="noreferrer" class="project-link mono">SOURCE ↗</a>
+                <div class="work-specs">
+                  <div>
+                    <span class="mono spec-label">Outcome</span>
+                    <span class="spec-val">12,000+ jobs/sec in load tests &middot; sub-18ms p99 dispatch</span>
+                  </div>
+                  <div>
+                    <span class="mono spec-label">Stack</span>
+                    <span class="spec-val">Go &middot; Redis &middot; gRPC &middot; Docker</span>
+                  </div>
+                  <div class="spec-action">
+                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="thread-anchor project-anchor" data-thread-anchor="p1"></div>
           </article>
 
-          <!-- Project 02 -->
-          <article class="project-row project-right reveal-up" data-category="ai">
-            <div class="thread-anchor project-anchor" data-thread-anchor="p2"></div>
-            <div class="project-card tilt-card">
-              <div class="window-chrome">
-                <div class="window-dots"><span></span><span></span><span></span></div>
-                <span class="mono window-url">loomcode.cli // ast-webgl</span>
-                <span class="mono window-live">● LIVE</span>
-              </div>
-              <div class="project-meta">
-                <span class="mono project-num">02</span>
-                <span class="mono project-year">2026 // AI &amp; DEVTOOLS</span>
-              </div>
-              <h3 class="project-title">LoomCode — Semantic Codebase Graph</h3>
-              <p class="project-desc">
-                An AST-powered CLI and web visualizer that maps dependencies across large TypeScript
-                and Python repositories, surfacing architectural bottlenecks in milliseconds.
-              </p>
-              <div class="project-expandable">
-                <p class="mono expand-detail">
-                  ▸ IMPACT: Indexed 80k+ LOC repositories in &lt;400ms with interactive WebGL node clustering.
+          <!-- Row 02 -->
+          <article class="work-row project-row reveal-up" data-category="ai">
+            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
+              <span class="mono work-num">02</span>
+              <span class="work-name">LoomCode</span>
+              <span class="work-subtitle">Semantic Codebase Graph</span>
+              <span class="mono work-meta">AI &amp; Tools &middot; 2026</span>
+              <span class="mono work-toggle">+</span>
+            </button>
+            <div class="work-row-panel">
+              <div class="work-panel-inner">
+                <p class="work-desc">
+                  AST-powered CLI and visualizer that maps dependencies across TypeScript and
+                  Python repositories to surface architectural bottlenecks quickly.
                 </p>
-              </div>
-              <div class="project-tags">
-                <span class="tag mono">TypeScript</span>
-                <span class="tag mono">Tree-sitter</span>
-                <span class="tag mono">React</span>
-                <span class="tag mono">WebGL</span>
-              </div>
-              <div class="project-links">
-                <button class="project-link mono toggle-detail-btn" type="button">ARCHITECTURE +</button>
-                <a href="https://github.com" target="_blank" rel="noreferrer" class="project-link mono">SOURCE ↗</a>
+                <div class="work-specs">
+                  <div>
+                    <span class="mono spec-label">Outcome</span>
+                    <span class="spec-val">Indexed 80k+ LOC repositories in under 400ms</span>
+                  </div>
+                  <div>
+                    <span class="mono spec-label">Stack</span>
+                    <span class="spec-val">TypeScript &middot; Tree-sitter &middot; React &middot; WebGL</span>
+                  </div>
+                  <div class="spec-action">
+                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
+                  </div>
+                </div>
               </div>
             </div>
+            <div class="thread-anchor project-anchor" data-thread-anchor="p2"></div>
           </article>
 
-          <!-- Project 03 -->
-          <article class="project-row project-left reveal-up" data-category="web">
-            <div class="project-card tilt-card">
-              <div class="window-chrome">
-                <div class="window-dots"><span></span><span></span><span></span></div>
-                <span class="mono window-url">syncspace.app // yjs-crdt</span>
-                <span class="mono window-live">● LIVE</span>
-              </div>
-              <div class="project-meta">
-                <span class="mono project-num">03</span>
-                <span class="mono project-year">2025 // REAL-TIME WEB</span>
-              </div>
-              <h3 class="project-title">SyncSpace — CRDT Collaborative Canvas</h3>
-              <p class="project-desc">
-                Local-first multiplayer notes and diagramming workspace powered by Yjs CRDTs and
-                WebSockets, supporting offline edits with conflict-free sub-50ms sync.
-              </p>
-              <div class="project-expandable">
-                <p class="mono expand-detail">
-                  ▸ IMPACT: Zero merge conflicts across 35+ concurrent editors with IndexedDB persistence.
+          <!-- Row 03 -->
+          <article class="work-row project-row reveal-up" data-category="web">
+            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
+              <span class="mono work-num">03</span>
+              <span class="work-name">SyncSpace</span>
+              <span class="work-subtitle">CRDT Collaborative Canvas</span>
+              <span class="mono work-meta">Web &middot; 2025</span>
+              <span class="mono work-toggle">+</span>
+            </button>
+            <div class="work-row-panel">
+              <div class="work-panel-inner">
+                <p class="work-desc">
+                  Local-first multiplayer notes and diagramming workspace powered by Yjs CRDTs and
+                  WebSockets, with offline edits and conflict-free sync.
                 </p>
-              </div>
-              <div class="project-tags">
-                <span class="tag mono">Next.js</span>
-                <span class="tag mono">Yjs CRDT</span>
-                <span class="tag mono">WebSockets</span>
-                <span class="tag mono">PostgreSQL</span>
-              </div>
-              <div class="project-links">
-                <button class="project-link mono toggle-detail-btn" type="button">ARCHITECTURE +</button>
-                <a href="https://github.com" target="_blank" rel="noreferrer" class="project-link mono">SOURCE ↗</a>
+                <div class="work-specs">
+                  <div>
+                    <span class="mono spec-label">Outcome</span>
+                    <span class="spec-val">Zero merge conflicts across 35+ concurrent editors</span>
+                  </div>
+                  <div>
+                    <span class="mono spec-label">Stack</span>
+                    <span class="spec-val">Next.js &middot; Yjs &middot; WebSockets &middot; PostgreSQL</span>
+                  </div>
+                  <div class="spec-action">
+                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="thread-anchor project-anchor" data-thread-anchor="p3"></div>
           </article>
 
-          <!-- Project 04 -->
-          <article class="project-row project-right reveal-up" data-category="web">
-            <div class="thread-anchor project-anchor" data-thread-anchor="p4"></div>
-            <div class="project-card tilt-card">
-              <div class="window-chrome">
-                <div class="window-dots"><span></span><span></span><span></span></div>
-                <span class="mono window-url">pulse.campus // edge-api</span>
-                <span class="mono window-live">● LIVE</span>
-              </div>
-              <div class="project-meta">
-                <span class="mono project-num">04</span>
-                <span class="mono project-year">2025 // CAMPUS UTILITY</span>
-              </div>
-              <h3 class="project-title">Pulse — Campus Study &amp; Room Radar</h3>
-              <p class="project-desc">
-                Built for 4,000+ students to find quiet study rooms, live lab availability, and peer
-                study sessions in real time using lightweight edge caching.
-              </p>
-              <div class="project-expandable">
-                <p class="mono expand-detail">
-                  ▸ IMPACT: Served 4,200+ active students with 99.94% uptime on Cloudflare Workers.
+          <!-- Row 04 -->
+          <article class="work-row project-row reveal-up" data-category="web">
+            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
+              <span class="mono work-num">04</span>
+              <span class="work-name">Pulse</span>
+              <span class="work-subtitle">Campus Study &amp; Room Radar</span>
+              <span class="mono work-meta">Web &middot; 2025</span>
+              <span class="mono work-toggle">+</span>
+            </button>
+            <div class="work-row-panel">
+              <div class="work-panel-inner">
+                <p class="work-desc">
+                  Built for students to locate quiet study rooms, live lab availability, and peer
+                  study sessions in real time using lightweight edge caching.
                 </p>
-              </div>
-              <div class="project-tags">
-                <span class="tag mono">Python</span>
-                <span class="tag mono">FastAPI</span>
-                <span class="tag mono">React</span>
-                <span class="tag mono">Cloudflare</span>
-              </div>
-              <div class="project-links">
-                <button class="project-link mono toggle-detail-btn" type="button">ARCHITECTURE +</button>
-                <a href="https://github.com" target="_blank" rel="noreferrer" class="project-link mono">SOURCE ↗</a>
+                <div class="work-specs">
+                  <div>
+                    <span class="mono spec-label">Outcome</span>
+                    <span class="spec-val">4,200+ active students &middot; 99.94% uptime on edge</span>
+                  </div>
+                  <div>
+                    <span class="mono spec-label">Stack</span>
+                    <span class="spec-val">Python &middot; FastAPI &middot; React &middot; Cloudflare</span>
+                  </div>
+                  <div class="spec-action">
+                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
+                  </div>
+                </div>
               </div>
             </div>
+            <div class="thread-anchor project-anchor" data-thread-anchor="p4"></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 4: STICKY SPLIT-SCREEN CERTIFICATIONS & ACHIEVEMENTS (Inspired by Eloraa & Vertical) -->
+    <!-- 03. CREDENTIALS: ARCHIVAL PRINT PLAQUES -->
     <section id="credentials" class="section credentials-section">
       <div class="butterfly-ambient butterfly-stack" aria-hidden="true">
         <video class="butterfly-video" src="/media/butterfly.mp4" autoplay loop muted playsinline></video>
       </div>
 
       <div class="container">
-        <div class="credentials-split">
-          <div class="credentials-sticky">
-            <span class="mono section-index">03 // CREDENTIALS &amp; HONORS</span>
-            <h2 class="section-title">Milestones, <em>certifications</em> &amp; wins.</h2>
-            <p class="body-copy">
-              Verified cloud certifications, national hackathon podiums, and engineering milestones
-              collected along the thread.
-            </p>
-            <div class="filter-pills" id="cred-filters">
-              <button class="filter-btn mono active" data-cred="all">ALL</button>
-              <button class="filter-btn mono" data-cred="cert">CERTIFICATIONS</button>
-              <button class="filter-btn mono" data-cred="achieve">ACHIEVEMENTS</button>
-            </div>
-            <div class="thread-anchor stack-anchor" data-thread-anchor="stack"></div>
+        <div class="section-top-row reveal-up">
+          <div>
+            <span class="mono section-index">03 &mdash; Credentials</span>
+            <h2 class="display-title">
+              Certificates &amp; <em>honors.</em>
+            </h2>
           </div>
 
-          <div class="credentials-list">
-            <div class="cert-frame reveal-up tilt-card" data-cred-type="achieve">
-              <div class="cert-mat">
-                <div class="cert-corner tl"></div>
-                <div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div>
-                <div class="cert-corner br"></div>
-                <div class="cert-header-row">
-                  <span class="mono cred-badge">CERTIFICATE OF ACHIEVEMENT // NO. 01</span>
-                  <span class="mono cred-year">2026</span>
-                </div>
-                <p class="cert-kicker mono">AWARDED FOR EXCELLENCE IN SYSTEMS</p>
-                <h3 class="cred-title">1st Place — National Collegiate Hackathon</h3>
-                <p class="cred-issuer">Built an AI-assisted distributed incident responder in 36 hours out of 180+
-                  competing teams.</p>
-                <div class="cert-footer-row">
-                  <div class="cert-sig">
-                    <span class="sig-line"></span>
-                    <span class="mono sig-label">HACKATHON JURY</span>
-                  </div>
-                  <div class="cert-wax-seal" aria-hidden="true"><span>★</span></div>
-                  <a href="#finale" class="project-link mono">VERIFY ↗</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="cert-frame reveal-up tilt-card" data-cred-type="cert">
-              <div class="cert-mat">
-                <div class="cert-corner tl"></div>
-                <div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div>
-                <div class="cert-corner br"></div>
-                <div class="cert-header-row">
-                  <span class="mono cred-badge">OFFICIAL CREDENTIAL // NO. 02</span>
-                  <span class="mono cred-year">2026</span>
-                </div>
-                <p class="cert-kicker mono">AMAZON WEB SERVICES</p>
-                <h3 class="cred-title">AWS Certified Cloud Practitioner</h3>
-                <p class="cred-issuer">Verified proficiency in cloud architecture, IAM security, networking, and
-                  serverless compute.</p>
-                <div class="cert-footer-row">
-                  <div class="cert-sig">
-                    <span class="sig-line"></span>
-                    <span class="mono sig-label">AWS TRAINING</span>
-                  </div>
-                  <div class="cert-wax-seal" aria-hidden="true"><span>✦</span></div>
-                  <a href="#finale" class="project-link mono">VERIFY ID ↗</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="cert-frame reveal-up tilt-card" data-cred-type="achieve">
-              <div class="cert-mat">
-                <div class="cert-corner tl"></div>
-                <div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div>
-                <div class="cert-corner br"></div>
-                <div class="cert-header-row">
-                  <span class="mono cred-badge">ACADEMIC HONORS // NO. 03</span>
-                  <span class="mono cred-year">2025</span>
-                </div>
-                <p class="cert-kicker mono">COLLEGE OF ENGINEERING</p>
-                <h3 class="cred-title">Dean's List &amp; Top 5% Engineering Cohort</h3>
-                <p class="cred-issuer">Recognized across consecutive semesters for systems programming, OS &amp;
-                  algorithms coursework.</p>
-                <div class="cert-footer-row">
-                  <div class="cert-sig">
-                    <span class="sig-line"></span>
-                    <span class="mono sig-label">OFFICE OF DEAN</span>
-                  </div>
-                  <div class="cert-wax-seal" aria-hidden="true"><span>★</span></div>
-                  <a href="#finale" class="project-link mono">TRANSCRIPT ↗</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="cert-frame reveal-up tilt-card" data-cred-type="cert">
-              <div class="cert-mat">
-                <div class="cert-corner tl"></div>
-                <div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div>
-                <div class="cert-corner br"></div>
-                <div class="cert-header-row">
-                  <span class="mono cred-badge">SPECIALIZATION // NO. 04</span>
-                  <span class="mono cred-year">2025</span>
-                </div>
-                <p class="cert-kicker mono">META &amp; DEEPLEARNING.AI</p>
-                <h3 class="cred-title">Full-Stack Architecture &amp; ML Foundations</h3>
-                <p class="cred-issuer">Production React systems, API security, and neural network engineering.</p>
-                <div class="cert-footer-row">
-                  <div class="cert-sig">
-                    <span class="sig-line"></span>
-                    <span class="mono sig-label">PROGRAM DIRECTOR</span>
-                  </div>
-                  <div class="cert-wax-seal" aria-hidden="true"><span>✦</span></div>
-                  <a href="#finale" class="project-link mono">VERIFY ID ↗</a>
-                </div>
-              </div>
-            </div>
+          <div class="text-filters" id="cred-filters" role="tablist" aria-label="Filter credentials">
+            <button class="filter-btn mono active" data-cred="all" type="button">All</button>
+            <button class="filter-btn mono" data-cred="cert" type="button">Certifications</button>
+            <button class="filter-btn mono" data-cred="achieve" type="button">Achievements</button>
           </div>
         </div>
+
+        <div class="archive-grid">
+          <article class="archival-plate cert-frame reveal-up" data-cred-type="achieve">
+            <div class="archival-mat">
+              <div class="archival-meta">
+                <span class="mono">No. 01 &mdash; Achievement</span>
+                <span class="mono">2026</span>
+              </div>
+              <h3 class="archival-title">1st Place, National Collegiate Hackathon</h3>
+              <p class="archival-note">
+                Built a distributed incident responder in 36 hours across a field of 180+ teams.
+              </p>
+              <div class="archival-footer">
+                <span class="mono archival-issuer">Hackathon Jury</span>
+                <a href="#finale" class="text-link mono">Verify &nearr;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="archival-plate cert-frame reveal-up" data-cred-type="cert">
+            <div class="archival-mat">
+              <div class="archival-meta">
+                <span class="mono">No. 02 &mdash; Certification</span>
+                <span class="mono">2026</span>
+              </div>
+              <h3 class="archival-title">AWS Certified Cloud Practitioner</h3>
+              <p class="archival-note">
+                Cloud architecture, IAM security, networking, and serverless compute fundamentals.
+              </p>
+              <div class="archival-footer">
+                <span class="mono archival-issuer">Amazon Web Services</span>
+                <a href="#finale" class="text-link mono">Verify &nearr;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="archival-plate cert-frame reveal-up" data-cred-type="achieve">
+            <div class="archival-mat">
+              <div class="archival-meta">
+                <span class="mono">No. 03 &mdash; Honors</span>
+                <span class="mono">2025</span>
+              </div>
+              <h3 class="archival-title">Dean&rsquo;s List &amp; Top 5% Engineering Cohort</h3>
+              <p class="archival-note">
+                Recognized across consecutive semesters for systems programming and algorithms.
+              </p>
+              <div class="archival-footer">
+                <span class="mono archival-issuer">College of Engineering</span>
+                <a href="#finale" class="text-link mono">Transcript &nearr;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="archival-plate cert-frame reveal-up" data-cred-type="cert">
+            <div class="archival-mat">
+              <div class="archival-meta">
+                <span class="mono">No. 04 &mdash; Specialization</span>
+                <span class="mono">2025</span>
+              </div>
+              <h3 class="archival-title">Full-Stack Architecture &amp; ML Foundations</h3>
+              <p class="archival-note">
+                Production React architecture, API security, and neural network foundations.
+              </p>
+              <div class="archival-footer">
+                <span class="mono archival-issuer">Meta &amp; DeepLearning.AI</span>
+                <a href="#finale" class="text-link mono">Verify &nearr;</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="thread-anchor stack-anchor" data-thread-anchor="stack"></div>
       </div>
     </section>
 
-    <!-- SECTION 5: 3D BOOK-OPENING RESUME DOSSIER (LIVE FROM PDF) -->
+    <!-- 04. RESUME: HARDCOVER MONOGRAPH BOOK (LIVE FROM PDF) -->
     <section id="resume" class="section resume-section">
       <div class="container">
-        <div class="section-header-split reveal-mask">
+        <div class="section-top-row reveal-up">
           <div>
-            <span class="mono section-index">04 // CURRICULUM VITAE</span>
-            <h2 class="section-title">Resume, <em>unfolding</em> from the book.</h2>
+            <span class="mono section-index">04 &mdash; Curriculum Vitae</span>
+            <h2 class="display-title">
+              The <em>dossier.</em>
+            </h2>
           </div>
+
           <div class="resume-actions">
-            <label class="cta-btn mono upload-pdf-label" for="resume-upload-input">
-              ↑ PREVIEW YOUR PDF
+            <label class="text-link mono upload-pdf-label" for="resume-upload-input">
+              Preview PDF &uarr;
             </label>
             <input type="file" id="resume-upload-input" accept="application/pdf" hidden />
-            <a id="resume-download-btn" href="/media/resume.pdf" download="Resume.pdf"
-              class="cta-btn primary mono magnetic">
-              DOWNLOAD REAL PDF ↗
+            <a id="resume-download-btn" href="/media/resume.pdf" download="Resume.pdf" class="editorial-btn mono">
+              Download PDF &nearr;
             </a>
           </div>
         </div>
 
-        <!-- 3D Scroll-Triggered Book Stage -->
         <div class="book-stage" id="book-stage">
           <div class="book-3d" id="book-3d">
-            <!-- Red String Bookmark Ribbon -->
             <div class="book-ribbon" aria-hidden="true"></div>
 
-            <!-- Inner Left Page (Index & PDF Status) -->
             <div class="book-page book-page-left">
               <div class="page-inner">
-                <span class="mono page-kicker">EDITION // 2026–2027</span>
-                <h3 class="page-left-title">Engineering<br /><em>Dossier</em></h3>
+                <span class="mono page-kicker">Edition &middot; 2026&ndash;2027</span>
+                <h3 class="page-left-title">Curriculum<br /><em>Vitae</em></h3>
                 <p class="page-left-desc">
-                  Every line on the opposite page is parsed live from your uploaded PDF file,
-                  styled natively to match this portfolio.
+                  Parsed directly from your uploaded PDF file and typeset to match the rest of the
+                  monograph. Replace <code>media/resume.pdf</code> at any time to update.
                 </p>
-                <div class="dossier-status-box">
-                  <span class="mono dossier-status" id="resume-source-status">
-                    <span class="pulse-dot"></span> PARSING /media/resume.pdf
-                  </span>
-                  <span class="mono dossier-hint">Replace public/media/resume.pdf anytime</span>
-                </div>
+              </div>
+              <div class="dossier-status-line">
+                <span class="mono dossier-status" id="resume-source-status">Reading resume.pdf</span>
               </div>
             </div>
 
-            <!-- Inner Right Page (Live Parsed PDF Resume Contents) -->
             <div class="book-page book-page-right">
               <div class="dossier-body" id="resume-parsed-body">
-                <p class="mono" style="color: var(--text-muted)">Loading resume data from PDF...</p>
+                <p class="mono muted-note">Loading resume data&hellip;</p>
               </div>
             </div>
 
-            <!-- 3D Front Cover that swings open on scroll -->
             <div class="book-cover" id="book-cover">
               <div class="cover-face cover-front">
-                <span class="mono cover-tag">VOL. IV // SOFTWARE ENGINEERING</span>
+                <span class="mono cover-tag">Swapnil Singh</span>
                 <div class="cover-center">
-                  <div class="cover-emblem">✦</div>
+                  <span class="cover-rule" aria-hidden="true"></span>
                   <h3 class="cover-title">Curriculum<br /><em>Vitae</em></h3>
-                  <span class="mono cover-sub">SCROLL TO OPEN DOSSIER</span>
+                  <span class="cover-rule" aria-hidden="true"></span>
                 </div>
-                <span class="mono cover-footer">BOUND BY THE RED STRING</span>
+                <span class="mono cover-footer">Scroll to open</span>
               </div>
               <div class="cover-face cover-back"></div>
             </div>
@@ -538,24 +460,23 @@
       </div>
     </section>
 
-    <!-- SECTION 6: RED STRING THEORY FINALE (PHOTOREALISTIC TWO HANDS SHAKING) -->
+    <!-- 05. CONNECT: CONNECTING HANDS FINALE & EDGE-TO-EDGE PITCH-BLACK FOOTER -->
     <section id="finale" class="section finale-section">
       <div class="container finale-container">
-        <div class="finale-header">
-          <span class="mono section-index">05 // THE RED STRING THEORY</span>
+        <div class="finale-header reveal-up">
+          <span class="mono section-index">05 &mdash; The Red String Theory</span>
           <h2 class="finale-title">
             Every thread leads to<br />
             <em>a connection.</em>
           </h2>
           <p class="finale-lore">
-            “An invisible red thread connects those who are destined to meet — regardless of time,
-            place, or circumstance. The thread may stretch or tangle, but it will never break.”
+            &ldquo;An invisible red thread connects those who are destined to meet &mdash; regardless
+            of time, place, or circumstance.&rdquo;
           </p>
         </div>
 
         <div class="thread-anchor finale-entry-anchor" data-thread-anchor="finale"></div>
 
-        <!-- Scroll-Triggered Connecting Hands Frame Sequence -->
         <div class="hands-stage" id="hands-stage">
           <div class="hands-photo-frame" id="hands-photo-frame">
             <div class="hands-clasp-aura" id="hands-clasp-aura"></div>
@@ -563,63 +484,58 @@
               aria-label="Scroll-triggered animation of two crimson-lit hands reaching together and connecting with the red string of fate"></canvas>
           </div>
 
-          <div class="clasp-badge mono" id="clasp-badge">
-            <span class="pulse-dot"></span> THREAD COMPLETE // LET'S CONNECT
-          </div>
+          <p class="clasp-badge mono" id="clasp-badge">
+            Thread complete &mdash; let&rsquo;s connect
+          </p>
         </div>
       </div>
 
-      <!-- Full-Width Pitch-Black Professional Footer -->
-      <footer class="pro-footer reveal-up">
-        <!-- Landscape blurred background video fitted inside footer border -->
+      <footer class="pro-footer">
         <div class="footer-bg-video-wrap" aria-hidden="true">
           <video class="footer-bg-video" src="/media/footbackground.mp4" autoplay loop muted playsinline></video>
           <div class="footer-bg-gradient"></div>
         </div>
 
         <div class="container footer-content">
-          <div class="footer-top-cta">
-            <span class="mono footer-eyebrow">06 // FINAL NODE</span>
-            <h3 class="footer-headline">Let's build something <em>enduring.</em></h3>
-            <p class="cta-sub">
-              Whether it's a software engineering internship, an ambitious open-source build, or a
-              conversation about craft — the thread has brought us here.
+          <div class="footer-lead">
+            <h3 class="footer-headline">Let&rsquo;s build something <em>enduring.</em></h3>
+            <p class="footer-sub">
+              Whether it&rsquo;s a software engineering internship, an ambitious open-source build,
+              or a conversation about craft &mdash; the thread has brought us here.
             </p>
-            <div class="cta-links">
-              <a href="mailto:hello@example.com" class="cta-btn primary mono magnetic">SAY HELLO ↗</a>
-              <a href="https://github.com" target="_blank" rel="noreferrer" class="cta-btn mono magnetic">GITHUB ↗</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="cta-btn mono magnetic">LINKEDIN
-                ↗</a>
-              <a href="#hero" class="cta-btn mono magnetic">BACK TO TOP ↑</a>
+            <div class="footer-cta-row">
+              <a href="mailto:hello@example.com" class="editorial-btn primary mono">Say Hello &nearr;</a>
+              <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">GitHub &nearr;</a>
+              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="text-link mono">LinkedIn &nearr;</a>
+              <a href="#hero" class="text-link mono">Back to Top &uarr;</a>
             </div>
           </div>
 
           <div class="footer-meta-grid">
             <div class="footer-col">
-              <span class="mono footer-col-title">INDEX</span>
-              <a href="#about" class="footer-link">01. About &amp; Blueprint</a>
-              <a href="#work" class="footer-link">02. Selected Works</a>
-              <a href="#credentials" class="footer-link">03. Certifications</a>
-              <a href="#resume" class="footer-link">04. Curriculum Vitae</a>
+              <span class="mono footer-col-title">Index</span>
+              <a href="#about" class="footer-link">01. About</a>
+              <a href="#work" class="footer-link">02. Selected Work</a>
+              <a href="#credentials" class="footer-link">03. Credentials</a>
+              <a href="#resume" class="footer-link">04. Resume</a>
             </div>
             <div class="footer-col">
-              <span class="mono footer-col-title">DIRECT CHANNELS</span>
+              <span class="mono footer-col-title">Contact</span>
               <a href="mailto:hello@example.com" class="footer-link">hello@example.com</a>
               <a href="https://github.com" target="_blank" rel="noreferrer" class="footer-link">github.com/username</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer"
-                class="footer-link">linkedin.com/in/username</a>
+              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="footer-link">linkedin.com/in/username</a>
             </div>
             <div class="footer-col">
-              <span class="mono footer-col-title">STATUS &amp; BASE</span>
-              <p class="footer-info">College SWE Undergraduate · Class of 2027</p>
-              <p class="footer-info">Open to Summer 2027 SWE Internships</p>
-              <p class="footer-info status-active"><span class="pulse-dot"></span> Response time: &lt; 24 hrs</p>
+              <span class="mono footer-col-title">Status</span>
+              <p class="footer-info">Software Engineering Undergraduate</p>
+              <p class="footer-info">Class of 2027 &middot; Open to Internships</p>
+              <p class="footer-info">Typically replies within 24 hours</p>
             </div>
           </div>
 
           <div class="site-footer">
-            <span class="mono">© 2026 // DESIGNED &amp; ENGINEERED WITH THE RED STRING</span>
-            <span class="mono">ALL THREADS CONNECTED</span>
+            <span class="mono">&copy; 2026 Swapnil Singh</span>
+            <span class="mono">Built with restraint &amp; the red string</span>
           </div>
         </div>
       </footer>
