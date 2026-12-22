@@ -1,0 +1,623 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+gsap.registerPlugin(ScrollTrigger);
+
+// 1. Smooth Scrolling with Lenis + GSAP Sync
+const lenis = new Lenis({
+  duration: 1.25,
+  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: true
+});
+
+lenis.on('scroll', ScrollTrigger.update);
+
+gsap.ticker.add((time) => {
+  lenis.raf(time * 1000);
+});
+gsap.ticker.lagSmoothing(0);
+
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener('click', (e) => {
+    const targetId = anchor.getAttribute('href');
+    if (!targetId || targetId === '#') return;
+    const targetEl = document.querySelector(targetId);
+    if (targetEl) {
+      e.preventDefault();
+      lenis.scrollTo(targetEl, { offset: -20 });
+    }
+  });
+});
+
+// 2. Custom Editorial Cursor & Magnetic Buttons
+const cursorDot = document.querySelector('.cursor-dot');
+const cursorRing = document.querySelector('.cursor-ring');
+
+if (cursorDot && cursorRing && window.matchMedia('(hover: hover)').matches) {
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let ringX = mouseX;
+  let ringY = mouseY;
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursorDot.style.left = `${mouseX}px`;
+    cursorDot.style.top = `${mouseY}px`;
+  });
+
+  const renderCursor = () => {
+    ringX += (mouseX - ringX) * 0.16;
+    ringY += (mouseY - ringY) * 0.16;
+    cursorRing.style.left = `${ringX}px`;
+    cursorRing.style.top = `${ringY}px`;
+    requestAnimationFrame(renderCursor);
+  };
+  renderCursor();
+
+  document.querySelectorAll('a, button, label, .project-card, .cred-card').forEach((el) => {
+    el.addEventListener('mouseenter', () => cursorRing.classList.add('hovered'));
+    el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
+  });
+
+  // Subtle magnetic pull on CTA buttons
+  document.querySelectorAll('.magnetic').forEach((btn) => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - rect.left - rect.width / 2) * 0.22;
+      const dy = (e.clientY - rect.top - rect.height / 2) * 0.22;
+      gsap.to(btn, { x: dx, y: dy, duration: 0.25, ease: 'power2.out' });
+    });
+    btn.addEventListener('mouseleave', () => {
+      gsap.to(btn, { x: 0, y: 0, duration: 0.4, ease: 'elastic.out(1, 0.4)' });
+    });
+  });
+
+  // Subtle 3D tilt on cards
+  document.querySelectorAll('.tilt-card').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -5;
+      const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 5;
+      gsap.to(card, {
+        rotateX: rx,
+        rotateY: ry,
+        transformPerspective: 900,
+        duration: 0.3,
+        ease: 'power2.out'
+      });
+    });
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.45, ease: 'power2.out' });
+    });
+  });
+}
+
+// 3. Scroll-Triggered Hero Frame Sequence Canvas (48 PNG frames)
+const heroCanvas = document.getElementById('hero-canvas');
+const replayBtn = document.getElementById('replay-video-btn');
+const TOTAL_HERO_FRAMES = 48;
+const heroFrames = [];
+const frameState = { index: 0 };
+let heroScrubTrigger = null;
+
+function drawImageCover(ctx, img, canvasWidth, canvasHeight) {
+  const imgRatio = img.naturalWidth / img.naturalHeight;
+  const canvasRatio = canvasWidth / canvasHeight;
+  let drawWidth, drawHeight, offsetX, offsetY;
+
+  if (canvasRatio > imgRatio) {
+    drawWidth = canvasWidth;
+    drawHeight = canvasWidth / imgRatio;
+    offsetX = 0;
+    offsetY = (canvasHeight - drawHeight) / 2;
+  } else {
+    drawHeight = canvasHeight;
+    drawWidth = canvasHeight * imgRatio;
+    offsetX = (canvasWidth - drawWidth) / 2;
+    offsetY = 0;
+  }
+
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+}
+
+function renderHeroFrame(idx) {
+  if (!heroCanvas) return;
+  const ctx = heroCanvas.getContext('2d');
+  if (!ctx) return;
+
+  const clamped = Math.max(0, Math.min(TOTAL_HERO_FRAMES - 1, Math.round(idx)));
+  const img = heroFrames[clamped];
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = heroCanvas.getBoundingClientRect();
+  const targetW = Math.round(rect.width * dpr);
+  const targetH = Math.round(rect.height * dpr);
+
+  if (heroCanvas.width !== targetW || heroCanvas.height !== targetH) {
+    heroCanvas.width = targetW;
+    heroCanvas.height = targetH;
+  }
+
+  drawImageCover(ctx, img, heroCanvas.width, heroCanvas.height);
+}
+
+function setupHeroVideoScrub() {
+  if (!heroCanvas) return;
+
+  for (let i = 1; i <= TOTAL_HERO_FRAMES; i++) {
+    const img = new Image();
+    const num = String(i).padStart(3, '0');
+    img.src = `/media/hero_video_frames/frame_${num}.png`;
+    if (i === 1) {
+      img.onload = () => renderHeroFrame(0);
+    }
+    heroFrames.push(img);
+  }
+
+  if (heroScrubTrigger) heroScrubTrigger.kill();
+
+  heroScrubTrigger = ScrollTrigger.create({
+    trigger: '#hero',
+    start: 'top top',
+    end: '+=180%',
+    pin: true,
+    scrub: 0.2,
+    onUpdate: (self) => {
+      const targetIdx = self.progress * (TOTAL_HERO_FRAMES - 1);
+      frameState.index = targetIdx;
+      renderHeroFrame(targetIdx);
+    },
+    onRefresh: () => {
+      renderHeroFrame(frameState.index);
+      setupRedString();
+    }
+  });
+
+  if (replayBtn) {
+    replayBtn.addEventListener('click', () => {
+      const scrollDistance = window.innerHeight * 1.85;
+      lenis.scrollTo(0, { immediate: true });
+      setTimeout(() => {
+        lenis.scrollTo(scrollDistance, { duration: 4.2, easing: (t) => t });
+      }, 60);
+    });
+  }
+}
+
+// 4. Kinetic Marquee Velocity Loop
+const marqueeTrack = document.getElementById('marquee-track-1');
+if (marqueeTrack) {
+  const tween = gsap.to(marqueeTrack, {
+    xPercent: -50,
+    repeat: -1,
+    duration: 24,
+    ease: 'none'
+  });
+
+  ScrollTrigger.create({
+    trigger: document.body,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      const vel = Math.abs(self.getVelocity());
+      const boost = Math.min(vel / 450, 4);
+      gsap.to(tween, { timeScale: 1 + boost, duration: 0.25, overwrite: true });
+    }
+  });
+}
+
+// 5. Continuous Scroll-Triggered Red String Path Builder
+const wrapper = document.getElementById('smooth-wrapper');
+const svgOverlay = document.getElementById('red-string-svg');
+const trackPath = document.getElementById('red-string-track');
+const activePath = document.getElementById('red-string-path');
+const tipCircle = document.getElementById('red-string-tip');
+const navFill = document.getElementById('nav-progress-fill');
+const navPct = document.getElementById('nav-progress-pct');
+
+let stringScrollTrigger = null;
+
+function getAnchorPoint(name) {
+  const el = document.querySelector(`[data-thread-anchor="${name}"]`);
+  if (!el || !wrapper) return null;
+  const wrapRect = wrapper.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  return {
+    x: elRect.left - wrapRect.left + elRect.width / 2,
+    y: elRect.top - wrapRect.top + elRect.height / 2
+  };
+}
+
+function buildSmoothBezierPath(points) {
+  if (points.length < 2) return '';
+  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const midY = (p0.y + p1.y) / 2;
+    d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function setupRedString() {
+  if (!wrapper || !svgOverlay || !activePath || !trackPath) return;
+
+  const totalHeight = wrapper.scrollHeight;
+  const totalWidth = wrapper.clientWidth;
+  svgOverlay.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
+  svgOverlay.style.height = `${totalHeight}px`;
+
+  const isMobile = window.innerWidth <= 960;
+  const start = getAnchorPoint('start');
+  const about = getAnchorPoint('about');
+  const stack = getAnchorPoint('stack');
+  const finale = getAnchorPoint('finale');
+
+  if (!start || !finale) return;
+
+  const points = [start, { x: start.x, y: start.y + 110 }];
+  if (about) points.push(about);
+
+  if (!isMobile) {
+    ['p1', 'p2', 'p3', 'p4'].forEach((id) => {
+      const pt = getAnchorPoint(id);
+      const row = document.querySelector(`[data-thread-anchor="${id}"]`)?.closest('.project-row');
+      if (pt && row && !row.classList.contains('is-hidden')) {
+        points.push(pt);
+      }
+    });
+  }
+
+  if (stack) points.push(stack);
+
+  const handsFrame = document.getElementById('hands-photo-frame');
+  let endPoint = finale;
+  if (handsFrame) {
+    const wrapRect = wrapper.getBoundingClientRect();
+    const hRect = handsFrame.getBoundingClientRect();
+    endPoint = {
+      x: hRect.left - wrapRect.left + hRect.width / 2,
+      y: hRect.top - wrapRect.top + hRect.height * 0.28
+    };
+  }
+  points.push({ x: endPoint.x, y: endPoint.y - 75 });
+  points.push(endPoint);
+
+  const d = buildSmoothBezierPath(points);
+  trackPath.setAttribute('d', d);
+  activePath.setAttribute('d', d);
+
+  const totalLength = activePath.getTotalLength();
+  activePath.style.strokeDasharray = `${totalLength}`;
+  activePath.style.strokeDashoffset = `${totalLength}`;
+
+  if (stringScrollTrigger) stringScrollTrigger.kill();
+
+  stringScrollTrigger = ScrollTrigger.create({
+    trigger: '#about',
+    start: 'top 95%',
+    endTrigger: '#hands-stage',
+    end: 'top 52%',
+    scrub: 0.45,
+    onUpdate: (self) => {
+      const progress = self.progress;
+      const drawLen = totalLength * progress;
+      activePath.style.strokeDashoffset = `${totalLength - drawLen}`;
+
+      if (tipCircle) {
+        if (progress > 0.005 && progress < 0.995) {
+          const pt = activePath.getPointAtLength(drawLen);
+          tipCircle.setAttribute('cx', pt.x);
+          tipCircle.setAttribute('cy', pt.y);
+          tipCircle.setAttribute('opacity', '1');
+        } else {
+          tipCircle.setAttribute('opacity', '0');
+        }
+      }
+    }
+  });
+}
+
+// 6. Interactive Project Filters & Expandable Architecture
+document.querySelectorAll('#project-filters .filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#project-filters .filter-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('.project-row').forEach((row) => {
+      const match = filter === 'all' || row.dataset.category === filter;
+      row.classList.toggle('is-hidden', !match);
+    });
+    setupRedString();
+    ScrollTrigger.refresh();
+  });
+});
+
+document.querySelectorAll('.toggle-detail-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('.project-card');
+    if (!card) return;
+    const expanded = card.classList.toggle('expanded');
+    btn.textContent = expanded ? 'ARCHITECTURE −' : 'ARCHITECTURE +';
+  });
+});
+
+// 7. Interactive Credentials Filter
+document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#cred-filters .filter-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const type = btn.dataset.cred;
+    document.querySelectorAll('.cred-card').forEach((card) => {
+      const match = type === 'all' || card.dataset.credType === type;
+      card.classList.toggle('is-hidden', !match);
+    });
+    setupRedString();
+    ScrollTrigger.refresh();
+  });
+});
+
+// 8. Animated Counter Metrics
+document.querySelectorAll('.metric-num').forEach((el) => {
+  const target = Number(el.dataset.count || 0);
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 88%',
+    once: true,
+    onEnter: () => {
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target,
+        duration: 1.4,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = Math.round(obj.val);
+        }
+      });
+    }
+  });
+});
+
+// 9. Ambient Butterfly Parallax
+gsap.utils.toArray('.butterfly-ambient').forEach((bf, idx) => {
+  gsap.to(bf, {
+    y: idx % 2 === 0 ? -70 : 70,
+    rotation: idx % 2 === 0 ? 4 : -4,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: bf.parentElement,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: true
+    }
+  });
+});
+
+// 10. Global Page Progress Indicator
+ScrollTrigger.create({
+  trigger: document.body,
+  start: 'top top',
+  end: 'bottom bottom',
+  onUpdate: (self) => {
+    const pct = Math.round(self.progress * 100);
+    if (navFill) navFill.style.width = `${pct}%`;
+    if (navPct) navPct.textContent = `${String(pct).padStart(2, '0')}%`;
+  }
+});
+
+// 11. Reveal Animations
+gsap.utils.toArray('.reveal-up').forEach((el) => {
+  gsap.from(el, {
+    y: 42,
+    opacity: 0,
+    duration: 0.85,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: el,
+      start: 'top 88%',
+      once: true
+    }
+  });
+});
+
+// 12. Live PDF Resume Parser & Website-Themed Renderer (pdfjs-dist)
+const resumeBody = document.getElementById('resume-parsed-body');
+const resumeStatus = document.getElementById('resume-source-status');
+const resumeUploadInput = document.getElementById('resume-upload-input');
+const resumeDownloadBtn = document.getElementById('resume-download-btn');
+
+const SECTION_KEYWORDS = /^(EDUCATION|EXPERIENCE|WORK EXPERIENCE|PROJECTS|SKILLS|TECHNICAL SKILLS|CERTIFICATIONS|ACHIEVEMENTS|AWARDS|SUMMARY|PUBLICATIONS|LEADERSHIP)/i;
+
+function renderParsedResumeLines(lines) {
+  if (!resumeBody) return;
+  resumeBody.innerHTML = '';
+
+  const cleanLines = lines.map((l) => l.trim()).filter(Boolean);
+  if (cleanLines.length === 0) {
+    resumeBody.innerHTML = '<p class="mono">No selectable text found in this PDF.</p>';
+    return;
+  }
+
+  // First 1-2 lines are treated as Name + Contact header
+  const headerBlock = document.createElement('div');
+  headerBlock.className = 'resume-header-block';
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'resume-name-line';
+  nameEl.textContent = cleanLines[0];
+  headerBlock.appendChild(nameEl);
+
+  let idx = 1;
+  if (cleanLines[1] && !SECTION_KEYWORDS.test(cleanLines[1])) {
+    const contactEl = document.createElement('div');
+    contactEl.className = 'resume-contact-line';
+    contactEl.textContent = cleanLines[1];
+    headerBlock.appendChild(contactEl);
+    idx = 2;
+  }
+  resumeBody.appendChild(headerBlock);
+
+  // Group remaining lines by section heading
+  let currentHeading = 'OVERVIEW';
+  let currentLines = [];
+
+  const flushSection = () => {
+    if (currentLines.length === 0) return;
+    const sec = document.createElement('div');
+    sec.className = 'resume-sec-block';
+
+    const h = document.createElement('div');
+    h.className = 'resume-sec-heading';
+    h.textContent = currentHeading;
+
+    const list = document.createElement('div');
+    list.className = 'resume-sec-lines';
+
+    currentLines.forEach((line) => {
+      const p = document.createElement('p');
+      const isBullet = /^[-•▸*]/.test(line);
+      p.className = `resume-line${isBullet ? ' is-bullet' : ''}`;
+      p.textContent = line;
+      list.appendChild(p);
+    });
+
+    sec.appendChild(h);
+    sec.appendChild(list);
+    resumeBody.appendChild(sec);
+    currentLines = [];
+  };
+
+  for (let i = idx; i < cleanLines.length; i++) {
+    const line = cleanLines[i];
+    if (SECTION_KEYWORDS.test(line) && line.length < 48) {
+      flushSection();
+      currentHeading = line.toUpperCase();
+    } else {
+      currentLines.push(line);
+    }
+  }
+  flushSection();
+}
+
+async function parsePdfToResumeUI(source, labelText) {
+  try {
+    const loadingTask = pdfjsLib.getDocument(source);
+    const pdf = await loadingTask.promise;
+    const allLines = [];
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      let currentLine = '';
+      let lastY = null;
+
+      for (const item of textContent.items) {
+        if (!('str' in item)) continue;
+        const y = item.transform[5];
+        if (lastY !== null && Math.abs(y - lastY) > 4) {
+          if (currentLine.trim()) allLines.push(currentLine.trim());
+          currentLine = item.str;
+        } else {
+          currentLine += (currentLine && item.str ? ' ' : '') + item.str;
+        }
+        lastY = y;
+      }
+      if (currentLine.trim()) allLines.push(currentLine.trim());
+    }
+
+    renderParsedResumeLines(allLines);
+    if (resumeStatus) {
+      resumeStatus.innerHTML = `<span class="pulse-dot"></span> LIVE FROM ${labelText}`;
+    }
+    setupRedString();
+    ScrollTrigger.refresh();
+  } catch (err) {
+    if (resumeStatus) {
+      resumeStatus.innerHTML = `<span class="pulse-dot"></span> PDF NOT FOUND — PLACE FILE AT public/media/resume.pdf`;
+    }
+    if (resumeBody) {
+      resumeBody.innerHTML =
+        '<p class="mono" style="color: var(--text-muted)">Upload a PDF above or place your resume at public/media/resume.pdf to render it live.</p>';
+    }
+  }
+}
+
+if (resumeUploadInput) {
+  resumeUploadInput.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const arrayBuffer = await file.arrayBuffer();
+    const blobUrl = URL.createObjectURL(file);
+    if (resumeDownloadBtn) {
+      resumeDownloadBtn.href = blobUrl;
+      resumeDownloadBtn.download = file.name;
+    }
+    await parsePdfToResumeUI({ data: arrayBuffer }, file.name.toUpperCase());
+  });
+}
+
+// 13. Photorealistic Red String Theory Hands Finale
+function setupHandsFinale() {
+  const leftImg = document.getElementById('hands-img-left');
+  const rightImg = document.getElementById('hands-img-right');
+  const fullImg = document.getElementById('hands-img-full');
+  const aura = document.getElementById('hands-clasp-aura');
+  const claspBadge = document.getElementById('clasp-badge');
+
+  if (!leftImg || !rightImg || !fullImg) return;
+
+  gsap.set(leftImg, { x: -135, opacity: 0.35, filter: 'brightness(0.7)' });
+  gsap.set(rightImg, { x: 135, opacity: 0.35, filter: 'brightness(0.7)' });
+  gsap.set(fullImg, { opacity: 0, scale: 0.98 });
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#hands-stage',
+      start: 'top 80%',
+      end: 'center 52%',
+      scrub: 0.75,
+      onUpdate: (self) => {
+        if (claspBadge) {
+          claspBadge.classList.toggle('active', self.progress > 0.84);
+        }
+      }
+    }
+  });
+
+  tl.to(leftImg, { x: 0, opacity: 1, filter: 'brightness(1)', duration: 0.72, ease: 'power2.out' }, 0);
+  tl.to(rightImg, { x: 0, opacity: 1, filter: 'brightness(1)', duration: 0.72, ease: 'power2.out' }, 0);
+  tl.to(fullImg, { opacity: 1, scale: 1, duration: 0.2, ease: 'power1.inOut' }, 0.68);
+  tl.to([leftImg, rightImg], { opacity: 0, duration: 0.15 }, 0.72);
+  tl.to(fullImg, { y: 6, duration: 0.12, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.82);
+
+  if (aura) {
+    tl.to(aura, { opacity: 1, scale: 1.15, duration: 0.3 }, 0.75);
+  }
+}
+
+// Initialize everything on load
+window.addEventListener('load', () => {
+  setupHeroVideoScrub();
+  setupHandsFinale();
+  setupRedString();
+  parsePdfToResumeUI('/media/resume.pdf', 'RESUME.PDF');
+  ScrollTrigger.refresh();
+});
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    renderHeroFrame(frameState.index);
+    setupRedString();
+    ScrollTrigger.refresh();
+  }, 150);
+});

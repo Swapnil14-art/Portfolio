@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1086 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+16 TL
+(YOUR NAME - SOFTWARE ENGINEERING STUDENT) Tj T*
+(Email: hello@example.com | GitHub: github.com/username | LinkedIn: linkedin.com/in/username) Tj T*
+(EDUCATION) Tj T*
+(B.S. / B.Tech in Software Engineering - University Name \(Class of 2027\) | GPA: 3.9/4.0) Tj T*
+(EXPERIENCE) Tj T*
+(Software Engineering Intern - Tech Studio \(Summer 2026\)) Tj T*
+(- Built distributed job queue in Go & Redis reducing p99 latency by 42%.) Tj T*
+(- Engineered interactive React + WebGL observability dashboard.) Tj T*
+(PROJECTS) Tj T*
+(Chronos: Fault-tolerant distributed task scheduler \(Go, Redis Streams, gRPC, Docker\).) Tj T*
+(LoomCode: AST-powered semantic codebase graph visualizer \(TypeScript, Tree-sitter, WebGL\).) Tj T*
+(SyncSpace: Local-first CRDT multiplayer notes & diagramming app \(Next.js, Yjs, WebSockets\).) Tj T*
+(SKILLS) Tj T*
+(Languages: TypeScript, Go, Python, C++, SQL | Frameworks: React, Next.js, FastAPI, GSAP) Tj T*
+(CERTIFICATIONS & ACHIEVEMENTS) Tj T*
+(AWS Certified Cloud Practitioner | 1st Place National Collegiate Hackathon 2026) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001379 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1449
+%%EOF
