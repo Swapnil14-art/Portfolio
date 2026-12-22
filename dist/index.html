@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
-    rel="stylesheet"
-  />
-  <script type="module" crossorigin src="/assets/index-DIyheLs-.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-B0HSrHit.css">
+    rel="stylesheet" />
+  <script type="module" crossorigin src="/assets/index-BvDxSziy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BkCFQpDk.css">
 </head>
+
 <body>
   <!-- Subtle film grain & custom editorial cursor -->
   <div class="film-grain" aria-hidden="true"></div>
@@ -21,10 +22,6 @@
 
   <!-- Minimalist Editorial Navigation -->
   <header class="site-header">
-    <a href="#hero" class="brand">
-      <span class="brand-dot"></span>
-      <span class="mono">SWE // PORTFOLIO</span>
-    </a>
 
     <div class="thread-progress-pill" aria-hidden="true">
       <span class="mono">THREAD</span>
@@ -57,15 +54,8 @@
         </filter>
       </defs>
       <path id="red-string-track" fill="none" stroke="rgba(201, 32, 38, 0.12)" stroke-width="1.5" />
-      <path
-        id="red-string-path"
-        fill="none"
-        stroke="#c92026"
-        stroke-width="2.6"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        filter="url(#thread-glow)"
-      />
+      <path id="red-string-path" fill="none" stroke="#c92026" stroke-width="2.6" stroke-linecap="round"
+        stroke-linejoin="round" filter="url(#thread-glow)" />
       <circle id="red-string-tip" r="4.5" fill="#ef4444" filter="url(#thread-glow)" opacity="0" />
     </svg>
 
@@ -77,11 +67,6 @@
       </div>
 
       <div class="hero-hud">
-        <div class="hero-top-meta">
-          <span class="mono meta-tag">UNDERGRADUATE // SOFTWARE ENGINEERING</span>
-          <span class="mono meta-tag">SCROLL TO UNRAVEL THE THREAD</span>
-        </div>
-
         <div class="hero-bottom-bar">
           <div class="hero-title-block">
             <p class="mono eyebrow">00 // THE ORIGIN</p>
@@ -97,31 +82,13 @@
               <span class="cue-pulse"></span>
             </div>
           </div>
-
-          <button id="replay-video-btn" class="replay-btn mono magnetic" type="button">
-            ▶ AUTO-PLAY THREAD
-          </button>
         </div>
       </div>
 
       <div class="thread-anchor hero-exit-anchor" data-thread-anchor="start"></div>
     </section>
 
-    <!-- KINETIC MARQUEE STRIP (Inspired by Jett & Vertical) -->
-    <div class="kinetic-marquee" aria-hidden="true">
-      <div class="marquee-track" id="marquee-track-1">
-        <span>DISTRIBUTED SYSTEMS</span><span class="sep">✦</span>
-        <span>FULL-STACK ARCHITECTURE</span><span class="sep">✦</span>
-        <span>CREATIVE MOTION</span><span class="sep">✦</span>
-        <span>OPEN SOURCE</span><span class="sep">✦</span>
-        <span>DISTRIBUTED SYSTEMS</span><span class="sep">✦</span>
-        <span>FULL-STACK ARCHITECTURE</span><span class="sep">✦</span>
-        <span>CREATIVE MOTION</span><span class="sep">✦</span>
-        <span>OPEN SOURCE</span><span class="sep">✦</span>
-      </div>
-    </div>
-
-    <!-- SECTION 2: ABOUT & PHILOSOPHY -->
+    <!-- SECTION 2: PROFILE & PORTRAIT -->
     <section id="about" class="section about-section">
       <!-- Seamlessly blended butterfly video #1 -->
       <div class="butterfly-ambient butterfly-about" aria-hidden="true">
@@ -129,83 +96,81 @@
       </div>
 
       <div class="container">
-        <div class="section-header reveal-mask">
-          <span class="mono section-index">01 // THE ARCHITECT</span>
-          <h2 class="section-title">Code is a thread between <em>logic</em> and <em>craft</em>.</h2>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-statement reveal-up">
-            <p class="lead-copy">
-              I'm a college Software Engineering student obsessed with building resilient backend
-              architectures, fluid web experiences, and developer tools that feel effortless.
-            </p>
-            <p class="body-copy">
-              Whether I'm designing low-latency APIs, experimenting with WebGL &amp; scroll-driven
-              motion, or shipping full-stack products from scratch, I believe great software carries
-              an invisible thread—connecting complex systems to the people who use them.
-            </p>
-
-            <div class="metrics-strip">
-              <div class="metric-item">
-                <span class="metric-num" data-count="12">0</span><span class="metric-plus">+</span>
-                <span class="mono metric-label">SHIPPED BUILDS</span>
+        <div class="profile-layout">
+          <!-- Left: Editorial Portrait Frame (Drop profile.jpg into media/) -->
+          <figure class="profile-portrait-col reveal-up">
+            <div class="profile-portrait-frame" id="profile-portrait-frame">
+              <img id="profile-photo-img" class="profile-photo-img" src="/assets/profile-8SJLwQpf.jpg"
+                alt="Portrait of Swapnil Singh" />
+              <div class="profile-photo-placeholder" id="profile-photo-placeholder" aria-hidden="true">
+                <span class="placeholder-crosshair"></span>
+                <span class="mono placeholder-code">PORTRAIT // 4:5</span>
+                <span class="mono placeholder-hint">Add photo at media/profile.jpg</span>
               </div>
-              <div class="metric-item">
-                <span class="metric-num" data-count="4">0</span><span class="metric-plus">K+</span>
-                <span class="mono metric-label">STUDENT USERS</span>
+              <div class="portrait-caption">
+                <span class="mono">SWAPNIL SINGH</span>
+                <span class="mono portrait-year">SWE &rsquo;27</span>
               </div>
-              <div class="metric-item">
-                <span class="metric-num" data-count="99">0</span><span class="metric-plus">%</span>
-                <span class="mono metric-label">UPTIME OBSESSION</span>
+            </div>
+            <div class="portrait-actions">
+              <label class="portrait-upload-btn mono" for="profile-photo-input">
+                ↑ PREVIEW PHOTO
+              </label>
+              <input type="file" id="profile-photo-input" accept="image/*" hidden />
+            </div>
+          </figure>
+
+          <!-- Right: Crisp Editorial Bio & Structured Details -->
+          <div class="profile-details-col reveal-up">
+            <span class="mono section-index">01 // PROFILE</span>
+            <h2 class="profile-name">
+              Swapnil Singh<br />
+              <em>Software Engineer.</em>
+            </h2>
+            <p class="profile-bio">
+              Undergraduate software engineering student focused on backend systems, full-stack
+              products, and thoughtful interface engineering. I care about clean architecture,
+              reliable performance, and details that hold up in production.
+            </p>
+
+            <dl class="profile-info-grid">
+              <div class="info-cell">
+                <dt class="mono info-label">EDUCATION</dt>
+                <dd class="info-value">B.Tech / B.S. in Software Engineering</dd>
+              </div>
+              <div class="info-cell">
+                <dt class="mono info-label">COHORT</dt>
+                <dd class="info-value">Undergraduate &middot; Class of 2027</dd>
+              </div>
+              <div class="info-cell">
+                <dt class="mono info-label">FOCUS</dt>
+                <dd class="info-value">Backend Systems &amp; Full-Stack Web</dd>
+              </div>
+              <div class="info-cell">
+                <dt class="mono info-label">STATUS</dt>
+                <dd class="info-value status-active">
+                  <span class="pulse-dot"></span> Open to Internships &amp; Collabs
+                </dd>
+              </div>
+            </dl>
+
+            <div class="profile-stack-row">
+              <span class="mono info-label">CORE STACK</span>
+              <div class="profile-chips">
+                <span class="chip mono">TypeScript</span>
+                <span class="chip mono">Go</span>
+                <span class="chip mono">Python</span>
+                <span class="chip mono">C++</span>
+                <span class="chip mono">React</span>
+                <span class="chip mono">Next.js</span>
+                <span class="chip mono">PostgreSQL</span>
+                <span class="chip mono">Redis</span>
+                <span class="chip mono">Docker</span>
               </div>
             </div>
 
             <div class="thread-anchor about-anchor" data-thread-anchor="about"></div>
           </div>
-
-          <aside class="about-ledger reveal-up">
-            <div class="blueprint-terminal tilt-card">
-              <div class="terminal-topbar">
-                <div class="terminal-dots">
-                  <span></span><span></span><span></span>
-                </div>
-                <div class="terminal-tabs" id="terminal-tabs">
-                  <button class="term-tab mono active" data-tab="profile">profile.json</button>
-                  <button class="term-tab mono" data-tab="stack">stack.ts</button>
-                </div>
-              </div>
-              <div class="terminal-body" id="terminal-panel-profile">
-                <div class="ledger-row">
-                  <span class="mono ledger-key">DEGREE</span>
-                  <span class="ledger-val">B.S. / B.Tech in Software Engineering</span>
-                </div>
-                <div class="ledger-row">
-                  <span class="mono ledger-key">STATUS</span>
-                  <span class="ledger-val">College Undergraduate · Class of 2027</span>
-                </div>
-                <div class="ledger-row">
-                  <span class="mono ledger-key">FOCUS</span>
-                  <span class="ledger-val">Full-Stack Systems, Distributed Apps &amp; UI Motion</span>
-                </div>
-                <div class="ledger-row">
-                  <span class="mono ledger-key">CURRENTLY</span>
-                  <span class="ledger-val status-active">
-                    <span class="pulse-dot"></span> Building &amp; Open to SWE Roles
-                  </span>
-                </div>
-              </div>
-              <div class="terminal-body is-hidden" id="terminal-panel-stack">
-                <pre class="code-snippet mono"><code><span class="c-muted">// core engineering toolkit</span>
-<span class="c-red">export const</span> stack = {
-  languages: [<span class="c-paper">"TypeScript"</span>, <span class="c-paper">"Go"</span>, <span class="c-paper">"Python"</span>, <span class="c-paper">"C++"</span>],
-  frontend:  [<span class="c-paper">"React"</span>, <span class="c-paper">"Next.js"</span>, <span class="c-paper">"GSAP"</span>, <span class="c-paper">"WebGL"</span>],
-  backend:   [<span class="c-paper">"FastAPI"</span>, <span class="c-paper">"Redis"</span>, <span class="c-paper">"PostgreSQL"</span>, <span class="c-paper">"gRPC"</span>],
-  infra:     [<span class="c-paper">"Docker"</span>, <span class="c-paper">"Linux"</span>, <span class="c-paper">"Cloudflare"</span>, <span class="c-paper">"CI/CD"</span>]
-};</code></pre>
-              </div>
-            </div>
-          </aside>
         </div>
       </div>
     </section>
@@ -404,15 +369,18 @@
           <div class="credentials-list">
             <div class="cert-frame reveal-up tilt-card" data-cred-type="achieve">
               <div class="cert-mat">
-                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-corner tl"></div>
+                <div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div>
+                <div class="cert-corner br"></div>
                 <div class="cert-header-row">
                   <span class="mono cred-badge">CERTIFICATE OF ACHIEVEMENT // NO. 01</span>
                   <span class="mono cred-year">2026</span>
                 </div>
                 <p class="cert-kicker mono">AWARDED FOR EXCELLENCE IN SYSTEMS</p>
                 <h3 class="cred-title">1st Place — National Collegiate Hackathon</h3>
-                <p class="cred-issuer">Built an AI-assisted distributed incident responder in 36 hours out of 180+ competing teams.</p>
+                <p class="cred-issuer">Built an AI-assisted distributed incident responder in 36 hours out of 180+
+                  competing teams.</p>
                 <div class="cert-footer-row">
                   <div class="cert-sig">
                     <span class="sig-line"></span>
@@ -426,15 +394,18 @@
 
             <div class="cert-frame reveal-up tilt-card" data-cred-type="cert">
               <div class="cert-mat">
-                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-corner tl"></div>
+                <div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div>
+                <div class="cert-corner br"></div>
                 <div class="cert-header-row">
                   <span class="mono cred-badge">OFFICIAL CREDENTIAL // NO. 02</span>
                   <span class="mono cred-year">2026</span>
                 </div>
                 <p class="cert-kicker mono">AMAZON WEB SERVICES</p>
                 <h3 class="cred-title">AWS Certified Cloud Practitioner</h3>
-                <p class="cred-issuer">Verified proficiency in cloud architecture, IAM security, networking, and serverless compute.</p>
+                <p class="cred-issuer">Verified proficiency in cloud architecture, IAM security, networking, and
+                  serverless compute.</p>
                 <div class="cert-footer-row">
                   <div class="cert-sig">
                     <span class="sig-line"></span>
@@ -448,15 +419,18 @@
 
             <div class="cert-frame reveal-up tilt-card" data-cred-type="achieve">
               <div class="cert-mat">
-                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-corner tl"></div>
+                <div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div>
+                <div class="cert-corner br"></div>
                 <div class="cert-header-row">
                   <span class="mono cred-badge">ACADEMIC HONORS // NO. 03</span>
                   <span class="mono cred-year">2025</span>
                 </div>
                 <p class="cert-kicker mono">COLLEGE OF ENGINEERING</p>
                 <h3 class="cred-title">Dean's List &amp; Top 5% Engineering Cohort</h3>
-                <p class="cred-issuer">Recognized across consecutive semesters for systems programming, OS &amp; algorithms coursework.</p>
+                <p class="cred-issuer">Recognized across consecutive semesters for systems programming, OS &amp;
+                  algorithms coursework.</p>
                 <div class="cert-footer-row">
                   <div class="cert-sig">
                     <span class="sig-line"></span>
@@ -470,8 +444,10 @@
 
             <div class="cert-frame reveal-up tilt-card" data-cred-type="cert">
               <div class="cert-mat">
-                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
-                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-corner tl"></div>
+                <div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div>
+                <div class="cert-corner br"></div>
                 <div class="cert-header-row">
                   <span class="mono cred-badge">SPECIALIZATION // NO. 04</span>
                   <span class="mono cred-year">2025</span>
@@ -507,12 +483,8 @@
               ↑ PREVIEW YOUR PDF
             </label>
             <input type="file" id="resume-upload-input" accept="application/pdf" hidden />
-            <a
-              id="resume-download-btn"
-              href="/media/resume.pdf"
-              download="Resume.pdf"
-              class="cta-btn primary mono magnetic"
-            >
+            <a id="resume-download-btn" href="/media/resume.pdf" download="Resume.pdf"
+              class="cta-btn primary mono magnetic">
               DOWNLOAD REAL PDF ↗
             </a>
           </div>
@@ -584,18 +556,12 @@
 
         <div class="thread-anchor finale-entry-anchor" data-thread-anchor="finale"></div>
 
-        <!-- Photorealistic Scroll-Triggered Two Hands Shaking Stage -->
+        <!-- Scroll-Triggered Connecting Hands Frame Sequence -->
         <div class="hands-stage" id="hands-stage">
           <div class="hands-photo-frame" id="hands-photo-frame">
             <div class="hands-clasp-aura" id="hands-clasp-aura"></div>
-            <img src="/media/hands-clasped.jpg" alt="" class="hands-img hands-img-left" id="hands-img-left" />
-            <img src="/media/hands-clasped.jpg" alt="" class="hands-img hands-img-right" id="hands-img-right" />
-            <img
-              src="/media/hands-clasped.jpg"
-              alt="Two photorealistic monochrome hands clasping in a handshake, bound by the red string of fate"
-              class="hands-img hands-img-full"
-              id="hands-img-full"
-            />
+            <canvas id="hands-canvas" class="hands-canvas"
+              aria-label="Scroll-triggered animation of two crimson-lit hands reaching together and connecting with the red string of fate"></canvas>
           </div>
 
           <div class="clasp-badge mono" id="clasp-badge">
@@ -608,14 +574,7 @@
       <footer class="pro-footer reveal-up">
         <!-- Landscape blurred background video fitted inside footer border -->
         <div class="footer-bg-video-wrap" aria-hidden="true">
-          <video
-            class="footer-bg-video"
-            src="/media/footbackground.mp4"
-            autoplay
-            loop
-            muted
-            playsinline
-          ></video>
+          <video class="footer-bg-video" src="/media/footbackground.mp4" autoplay loop muted playsinline></video>
           <div class="footer-bg-gradient"></div>
         </div>
 
@@ -630,7 +589,8 @@
             <div class="cta-links">
               <a href="mailto:hello@example.com" class="cta-btn primary mono magnetic">SAY HELLO ↗</a>
               <a href="https://github.com" target="_blank" rel="noreferrer" class="cta-btn mono magnetic">GITHUB ↗</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="cta-btn mono magnetic">LINKEDIN ↗</a>
+              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="cta-btn mono magnetic">LINKEDIN
+                ↗</a>
               <a href="#hero" class="cta-btn mono magnetic">BACK TO TOP ↑</a>
             </div>
           </div>
@@ -647,7 +607,8 @@
               <span class="mono footer-col-title">DIRECT CHANNELS</span>
               <a href="mailto:hello@example.com" class="footer-link">hello@example.com</a>
               <a href="https://github.com" target="_blank" rel="noreferrer" class="footer-link">github.com/username</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="footer-link">linkedin.com/in/username</a>
+              <a href="https://linkedin.com" target="_blank" rel="noreferrer"
+                class="footer-link">linkedin.com/in/username</a>
             </div>
             <div class="footer-col">
               <span class="mono footer-col-title">STATUS &amp; BASE</span>
@@ -662,21 +623,10 @@
             <span class="mono">ALL THREADS CONNECTED</span>
           </div>
         </div>
-
-        <!-- Small 1/12th screen video on the rightmost bottom above all elements -->
-        <div class="footer-corner-video-wrap" aria-hidden="true">
-          <video
-            class="footer-corner-video"
-            src="/media/Leftmost bottom.mp4"
-            autoplay
-            loop
-            muted
-            playsinline
-          ></video>
-        </div>
       </footer>
     </section>
   </main>
 
 </body>
+
 </html>

@@ -99,7 +99,6 @@ if (cursorDot && cursorRing && window.matchMedia('(hover: hover)').matches) {
 
 // 3. Scroll-Triggered Hero Frame Sequence Canvas (48 PNG frames)
 const heroCanvas = document.getElementById('hero-canvas');
-const replayBtn = document.getElementById('replay-video-btn');
 const TOTAL_HERO_FRAMES = 48;
 const heroFrames = [];
 const frameState = { index: 0 };
@@ -179,41 +178,9 @@ function setupHeroVideoScrub() {
       setupRedString();
     }
   });
-
-  if (replayBtn) {
-    replayBtn.addEventListener('click', () => {
-      const scrollDistance = window.innerHeight * 1.85;
-      lenis.scrollTo(0, { immediate: true });
-      setTimeout(() => {
-        lenis.scrollTo(scrollDistance, { duration: 4.2, easing: (t) => t });
-      }, 60);
-    });
-  }
 }
 
-// 4. Kinetic Marquee Velocity Loop
-const marqueeTrack = document.getElementById('marquee-track-1');
-if (marqueeTrack) {
-  const tween = gsap.to(marqueeTrack, {
-    xPercent: -50,
-    repeat: -1,
-    duration: 24,
-    ease: 'none'
-  });
-
-  ScrollTrigger.create({
-    trigger: document.body,
-    start: 'top top',
-    end: 'bottom bottom',
-    onUpdate: (self) => {
-      const vel = Math.abs(self.getVelocity());
-      const boost = Math.min(vel / 450, 4);
-      gsap.to(tween, { timeScale: 1 + boost, duration: 0.25, overwrite: true });
-    }
-  });
-}
-
-// 5. Continuous Scroll-Triggered Red String Path Builder
+// 4. Continuous Scroll-Triggered Red String Path Builder
 const wrapper = document.getElementById('smooth-wrapper');
 const svgOverlay = document.getElementById('red-string-svg');
 const trackPath = document.getElementById('red-string-track');
@@ -256,15 +223,15 @@ function setupRedString() {
   svgOverlay.style.height = `${totalHeight}px`;
 
   const isMobile = window.innerWidth <= 960;
-  // Use the top of .kinetic-marquee (right where the pinned hero unpins) as the exact start Y
-  const marqueeEl = document.querySelector('.kinetic-marquee');
+  // Anchor cleanly at the top of #about (right where the pinned hero exits)
+  const aboutSection = document.getElementById('about');
   const wrapRect = wrapper.getBoundingClientRect();
   let start = getAnchorPoint('start');
-  if (marqueeEl) {
-    const mRect = marqueeEl.getBoundingClientRect();
+  if (aboutSection) {
+    const aRect = aboutSection.getBoundingClientRect();
     start = {
       x: totalWidth / 2,
-      y: mRect.top - wrapRect.top
+      y: aRect.top - wrapRect.top
     };
   }
   const about = getAnchorPoint('about');
@@ -312,7 +279,7 @@ function setupRedString() {
   if (stringScrollTrigger) stringScrollTrigger.kill();
 
   stringScrollTrigger = ScrollTrigger.create({
-    trigger: '.kinetic-marquee',
+    trigger: '#about',
     start: 'top bottom',
     endTrigger: '#hands-stage',
     end: 'top 52%',
@@ -375,15 +342,28 @@ document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
   });
 });
 
-document.querySelectorAll('#terminal-tabs .term-tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('#terminal-tabs .term-tab').forEach((t) => t.classList.remove('active'));
-    tab.classList.add('active');
-    const target = tab.dataset.tab;
-    document.getElementById('terminal-panel-profile')?.classList.toggle('is-hidden', target !== 'profile');
-    document.getElementById('terminal-panel-stack')?.classList.toggle('is-hidden', target !== 'stack');
+// 7b. Profile Portrait Photo Detection & Live Preview Upload
+const profileFrame = document.getElementById('profile-portrait-frame');
+const profileImg = document.getElementById('profile-photo-img');
+const profileInput = document.getElementById('profile-photo-input');
+
+if (profileImg && profileFrame) {
+  const markLoaded = () => profileFrame.classList.add('has-photo');
+  const markMissing = () => profileFrame.classList.remove('has-photo');
+
+  profileImg.addEventListener('load', markLoaded);
+  profileImg.addEventListener('error', markMissing);
+  if (profileImg.complete && profileImg.naturalWidth > 0) markLoaded();
+}
+
+if (profileInput && profileImg && profileFrame) {
+  profileInput.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    profileImg.src = URL.createObjectURL(file);
+    profileFrame.classList.add('has-photo');
   });
-});
+}
 
 // 8. Animated Counter Metrics
 document.querySelectorAll('.metric-num').forEach((el) => {
@@ -584,43 +564,72 @@ if (resumeUploadInput) {
   });
 }
 
-// 13. Photorealistic Red String Theory Hands Finale
+// 13. Connecting Hands Scroll-Triggered Frame Sequence (68 PNG frames)
+const TOTAL_HANDS_FRAMES = 68;
+const handsFrames = [];
+const handsState = { index: 0 };
+
+function renderHandsFrame(idx) {
+  const handsCanvas = document.getElementById('hands-canvas');
+  if (!handsCanvas) return;
+  const ctx = handsCanvas.getContext('2d');
+  if (!ctx) return;
+
+  const clamped = Math.max(0, Math.min(TOTAL_HANDS_FRAMES - 1, Math.round(idx)));
+  const img = handsFrames[clamped];
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = handsCanvas.getBoundingClientRect();
+  const targetW = Math.round(rect.width * dpr);
+  const targetH = Math.round(rect.height * dpr);
+
+  if (handsCanvas.width !== targetW || handsCanvas.height !== targetH) {
+    handsCanvas.width = targetW;
+    handsCanvas.height = targetH;
+  }
+
+  drawImageCover(ctx, img, handsCanvas.width, handsCanvas.height);
+}
+
 function setupHandsFinale() {
-  const leftImg = document.getElementById('hands-img-left');
-  const rightImg = document.getElementById('hands-img-right');
-  const fullImg = document.getElementById('hands-img-full');
+  const handsCanvas = document.getElementById('hands-canvas');
   const aura = document.getElementById('hands-clasp-aura');
   const claspBadge = document.getElementById('clasp-badge');
 
-  if (!leftImg || !rightImg || !fullImg) return;
+  if (!handsCanvas) return;
 
-  gsap.set(leftImg, { x: -135, opacity: 0.35, filter: 'brightness(0.7)' });
-  gsap.set(rightImg, { x: 135, opacity: 0.35, filter: 'brightness(0.7)' });
-  gsap.set(fullImg, { opacity: 0, scale: 0.98 });
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: '#hands-stage',
-      start: 'top 80%',
-      end: 'center 52%',
-      scrub: 0.75,
-      onUpdate: (self) => {
-        if (claspBadge) {
-          claspBadge.classList.toggle('active', self.progress > 0.84);
-        }
-      }
+  for (let i = 1; i <= TOTAL_HANDS_FRAMES; i++) {
+    const img = new Image();
+    const num = String(i).padStart(3, '0');
+    img.src = `/media/Connecting_Hands/frame_${num}.png`;
+    if (i === 1) {
+      img.onload = () => renderHandsFrame(0);
     }
-  });
-
-  tl.to(leftImg, { x: 0, opacity: 1, filter: 'brightness(1)', duration: 0.72, ease: 'power2.out' }, 0);
-  tl.to(rightImg, { x: 0, opacity: 1, filter: 'brightness(1)', duration: 0.72, ease: 'power2.out' }, 0);
-  tl.to(fullImg, { opacity: 1, scale: 1, duration: 0.2, ease: 'power1.inOut' }, 0.68);
-  tl.to([leftImg, rightImg], { opacity: 0, duration: 0.15 }, 0.72);
-  tl.to(fullImg, { y: 6, duration: 0.12, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.82);
-
-  if (aura) {
-    tl.to(aura, { opacity: 1, scale: 1.15, duration: 0.3 }, 0.75);
+    handsFrames.push(img);
   }
+
+  ScrollTrigger.create({
+    trigger: '#hands-stage',
+    start: 'top 82%',
+    end: 'center 46%',
+    scrub: 0.25,
+    onUpdate: (self) => {
+      const p = self.progress;
+      const targetIdx = p * (TOTAL_HANDS_FRAMES - 1);
+      handsState.index = targetIdx;
+      renderHandsFrame(targetIdx);
+
+      if (aura) {
+        const glow = p <= 0.45 ? 0 : Math.min(1, (p - 0.45) / 0.45);
+        aura.style.opacity = (glow * 0.9).toFixed(3);
+      }
+      if (claspBadge) {
+        claspBadge.classList.toggle('active', p > 0.85);
+      }
+    },
+    onRefresh: () => renderHandsFrame(handsState.index)
+  });
 }
 
 // 12b. 3D Book-Opening Scroll Animation for Resume Dossier
@@ -661,6 +670,7 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     renderHeroFrame(frameState.index);
+    renderHandsFrame(handsState.index);
     setupRedString();
     ScrollTrigger.refresh();
   }, 150);
