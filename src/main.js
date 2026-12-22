@@ -413,10 +413,103 @@ document.querySelectorAll('.toggle-detail-btn').forEach((btn) => {
   });
 });
 
-// 7. JSON-Driven Tilted Editorial Credentials Deck (src/data/credentials.json)
+// 7. JSON-Driven Scattered Tabletop Credentials + Pop-Up Detail Modal
 const DECK_THEMES = ['dark', 'light', 'accent'];
-const DECK_TILTS = [-4.2, 3.1, -2.8, 4.0, -3.5, 2.6];
-const DECK_SHIFTS = [34, -38, 26, -30, 38, -24];
+// Organic tabletop scatter pattern (repeats gracefully for any number of cards)
+const SCATTER_SLOTS = [
+  { left: '4%',  rowOffset: 10,  tilt: -6.5, z: 2 },
+  { left: '50%', rowOffset: 38,  tilt: 5.2,  z: 3 },
+  { left: '16%', rowOffset: 245, tilt: 4.1,  z: 4 },
+  { left: '54%', rowOffset: 270, tilt: -5.4, z: 2 }
+];
+
+let activeCredentialIndex = 0;
+
+function layoutTabletopCards() {
+  const deck = document.getElementById('credentials-deck');
+  if (!deck) return;
+  const visibleCards = Array.from(deck.querySelectorAll('.deck-card:not(.is-hidden)'));
+  deck.classList.add('is-tabletop');
+
+  if (window.innerWidth <= 760) {
+    deck.style.minHeight = 'auto';
+    return;
+  }
+
+  let maxBottom = 560;
+  visibleCards.forEach((card, i) => {
+    const slot = SCATTER_SLOTS[i % SCATTER_SLOTS.length];
+    const block = Math.floor(i / SCATTER_SLOTS.length);
+    const baseY = block * 520 + slot.rowOffset;
+    const jitterTilt = slot.tilt + (block % 2 === 1 ? -1.4 : 0);
+
+    card.style.setProperty('--tx', slot.left);
+    card.style.setProperty('--ty', `${baseY}px`);
+    card.style.setProperty('--tilt', `${jitterTilt.toFixed(1)}deg`);
+    card.style.setProperty('--z', String(slot.z + block));
+
+    const bottom = baseY + 300;
+    if (bottom > maxBottom) maxBottom = bottom;
+  });
+
+  deck.style.minHeight = `${maxBottom}px`;
+}
+
+function openCredentialModal(idx) {
+  const modal = document.getElementById('cred-modal');
+  if (!modal || !credentialsData[idx]) return;
+
+  activeCredentialIndex = idx;
+  const item = credentialsData[idx];
+  const num = item.id || String(idx + 1).padStart(2, '0');
+  const verifyHref = item.verifyUrl || '#finale';
+  const isExternal = /^https?:\/\//i.test(verifyHref);
+
+  document.getElementById('cred-modal-kicker').textContent = item.category || 'Credential';
+  document.getElementById('cred-modal-year').textContent = item.year || '';
+  document.getElementById('cred-modal-num').textContent = `No. ${num}`;
+  document.getElementById('cred-modal-title').textContent = item.title || '';
+  document.getElementById('cred-modal-highlight').textContent = item.highlight || '';
+  document.getElementById('cred-modal-details').textContent = item.details || item.note || '';
+  document.getElementById('cred-modal-issuer').textContent = item.issuer || '';
+  document.getElementById('cred-modal-id').textContent = item.credentialId ? `ID: ${item.credentialId}` : '';
+
+  const skillsWrap = document.getElementById('cred-modal-skills');
+  if (skillsWrap) {
+    skillsWrap.innerHTML = '';
+    if (Array.isArray(item.skills)) {
+      item.skills.forEach((s) => {
+        const tag = document.createElement('span');
+        tag.className = 'modal-skill-tag';
+        tag.textContent = s;
+        skillsWrap.appendChild(tag);
+      });
+    }
+  }
+
+  const verifyBtn = document.getElementById('cred-modal-verify');
+  if (verifyBtn) {
+    verifyBtn.href = verifyHref;
+    verifyBtn.innerHTML = `${item.verifyLabel || 'Verify'} &nearr;`;
+    if (isExternal) {
+      verifyBtn.setAttribute('target', '_blank');
+      verifyBtn.setAttribute('rel', 'noreferrer');
+    } else {
+      verifyBtn.removeAttribute('target');
+      verifyBtn.removeAttribute('rel');
+    }
+  }
+
+  modal.hidden = false;
+  lenis.stop();
+}
+
+function closeCredentialModal() {
+  const modal = document.getElementById('cred-modal');
+  if (!modal) return;
+  modal.hidden = true;
+  lenis.start();
+}
 
 function renderCredentialsDeck() {
   const deck = document.getElementById('credentials-deck');
@@ -425,18 +518,16 @@ function renderCredentialsDeck() {
   deck.innerHTML = '';
   credentialsData.forEach((item, idx) => {
     const theme = item.theme || DECK_THEMES[idx % DECK_THEMES.length];
-    const tilt = DECK_TILTS[idx % DECK_TILTS.length];
-    const shiftX = DECK_SHIFTS[idx % DECK_SHIFTS.length];
     const num = item.id || String(idx + 1).padStart(2, '0');
     const type = item.type || 'cert';
-    const verifyHref = item.verifyUrl || '#finale';
-    const isExternal = /^https?:\/\//i.test(verifyHref);
 
     const card = document.createElement('article');
     card.className = `deck-card theme-${theme}`;
     card.dataset.credType = type;
-    card.style.setProperty('--tilt', `${tilt}deg`);
-    card.style.setProperty('--shift-x', `${shiftX}px`);
+    card.dataset.credIndex = String(idx);
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `Inspect ${item.title || 'credential'}`);
 
     card.innerHTML = `
       <div class="deck-top">
@@ -455,15 +546,18 @@ function renderCredentialsDeck() {
         ${item.highlight ? `<div class="deck-highlight">${item.highlight}</div>` : ''}
       </div>
       <div class="deck-footer">
-        <div class="deck-meta-group">
-          <span class="mono deck-issuer">${item.issuer || ''}</span>
-          ${item.credentialId ? `<span class="mono deck-id">${item.credentialId}</span>` : ''}
-        </div>
-        <a href="${verifyHref}"${isExternal ? ' target="_blank" rel="noreferrer"' : ''} class="deck-verify mono">
-          ${item.verifyLabel || 'Verify'} &nearr;
-        </a>
+        <span class="mono deck-issuer">${item.issuer || ''}</span>
+        <span class="mono deck-tap-cue">Inspect &nearr;</span>
       </div>
     `;
+
+    card.addEventListener('click', () => openCredentialModal(idx));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openCredentialModal(idx);
+      }
+    });
 
     deck.appendChild(card);
 
@@ -472,9 +566,38 @@ function renderCredentialsDeck() {
       card.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
     }
   });
+
+  layoutTabletopCards();
 }
 
 renderCredentialsDeck();
+
+// Modal controls
+document.getElementById('cred-modal-close')?.addEventListener('click', closeCredentialModal);
+document.getElementById('cred-modal-backdrop')?.addEventListener('click', closeCredentialModal);
+document.getElementById('cred-modal-verify')?.addEventListener('click', () => {
+  const href = document.getElementById('cred-modal-verify')?.getAttribute('href') || '';
+  if (href.startsWith('#')) closeCredentialModal();
+});
+document.getElementById('cred-modal-prev')?.addEventListener('click', () => {
+  const nextIdx = (activeCredentialIndex - 1 + credentialsData.length) % credentialsData.length;
+  openCredentialModal(nextIdx);
+});
+document.getElementById('cred-modal-next')?.addEventListener('click', () => {
+  const nextIdx = (activeCredentialIndex + 1) % credentialsData.length;
+  openCredentialModal(nextIdx);
+});
+window.addEventListener('keydown', (e) => {
+  const modal = document.getElementById('cred-modal');
+  if (!modal || modal.hidden) return;
+  if (e.key === 'Escape') closeCredentialModal();
+  if (e.key === 'ArrowLeft') openCredentialModal((activeCredentialIndex - 1 + credentialsData.length) % credentialsData.length);
+  if (e.key === 'ArrowRight') openCredentialModal((activeCredentialIndex + 1) % credentialsData.length);
+});
+
+window.addEventListener('resize', () => {
+  layoutTabletopCards();
+});
 
 document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -485,6 +608,7 @@ document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
       const match = type === 'all' || card.dataset.credType === type;
       card.classList.toggle('is-hidden', !match);
     });
+    layoutTabletopCards();
     setupRedString();
     ScrollTrigger.refresh();
   });

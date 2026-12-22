@@ -1634,3 +1634,237 @@ code {
     gap: 1rem;
   }
 }
+
+/* =========================================================
+   03. CREDENTIALS: SCATTERED TABLETOP & POP-UP DETAIL MODAL
+   ========================================================= */
+.cred-deck.is-tabletop {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 620px;
+  padding: 0;
+  margin-top: 1.5rem;
+}
+
+.cred-deck.is-tabletop .deck-card {
+  position: absolute;
+  width: clamp(320px, 38vw, 455px);
+  min-height: 255px;
+  margin-top: 0;
+  cursor: pointer;
+  left: var(--tx, 10%);
+  top: var(--ty, 20px);
+  transform: rotate(var(--tilt, 0deg));
+  z-index: var(--z, 2);
+  padding: 1.45rem 1.65rem 1.5rem;
+  user-select: none;
+  outline: none;
+}
+
+.cred-deck.is-tabletop .deck-card:hover,
+.cred-deck.is-tabletop .deck-card:focus-visible {
+  transform: rotate(0deg) scale(1.055) translateY(-10px);
+  z-index: 40;
+  box-shadow: 0 42px 90px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(196, 30, 36, 0.42);
+}
+
+.cred-deck.is-tabletop .deck-main {
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 1.2rem 0;
+}
+
+.cred-deck.is-tabletop .deck-title {
+  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+}
+
+.cred-deck.is-tabletop .deck-note {
+  font-size: 0.82rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cred-deck.is-tabletop .deck-highlight {
+  font-size: 1.35rem;
+}
+
+.deck-tap-cue {
+  font-size: 0.56rem;
+  opacity: 0.55;
+  letter-spacing: 0.12em;
+}
+
+/* Modal Lightbox */
+.cred-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.cred-modal[hidden] {
+  display: none;
+}
+
+.cred-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 5, 0.82);
+  backdrop-filter: blur(10px);
+  animation: modalFadeIn 0.25s ease;
+}
+
+.cred-modal-dialog {
+  position: relative;
+  z-index: 2;
+  width: min(680px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse 75% 110% at 0% 45%, rgba(196, 30, 36, 0.16) 0%, rgba(196, 30, 36, 0.03) 45%, transparent 72%),
+    #141414;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left-color: rgba(196, 30, 36, 0.42);
+  border-radius: 12px;
+  padding: 2.25rem 2.5rem;
+  color: var(--paper);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.85), -24px 0 60px rgba(196, 30, 36, 0.09);
+  animation: modalPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cred-modal-close {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.75rem;
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 0.64rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.cred-modal-close:hover {
+  color: var(--paper);
+}
+
+.cred-modal-top {
+  display: flex;
+  gap: 1.5rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ink-muted);
+  font-size: 0.62rem;
+}
+
+.cred-modal-num {
+  display: block;
+  color: var(--crimson);
+  font-size: 0.62rem;
+  margin-bottom: 0.5rem;
+}
+
+.cred-modal-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--paper);
+  margin-bottom: 0.5rem;
+}
+
+.cred-modal-highlight {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: rgba(235, 231, 223, 0.72);
+  margin-bottom: 1.5rem;
+}
+
+.cred-modal-details {
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: rgba(235, 231, 223, 0.84);
+  margin-bottom: 1.75rem;
+}
+
+.cred-modal-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.modal-skill-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--paper);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cred-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cred-modal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.62rem;
+}
+
+.cred-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .cred-deck.is-tabletop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: auto;
+    gap: 1rem;
+  }
+
+  .cred-deck.is-tabletop .deck-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+  }
+
+  .cred-modal-dialog {
+    padding: 1.65rem 1.4rem;
+  }
+}

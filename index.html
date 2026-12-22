@@ -479,6 +479,38 @@
     </section>
   </main>
 
+  <!-- Pop-up Credential Detail Modal -->
+  <div class="cred-modal" id="cred-modal" role="dialog" aria-modal="true" aria-labelledby="cred-modal-title" hidden>
+    <div class="cred-modal-backdrop" id="cred-modal-backdrop"></div>
+    <div class="cred-modal-dialog" id="cred-modal-dialog">
+      <button class="cred-modal-close mono" id="cred-modal-close" type="button" aria-label="Close modal">
+        Close &times;
+      </button>
+      <div class="cred-modal-top">
+        <span class="mono" id="cred-modal-kicker">Achievement</span>
+        <span class="mono" id="cred-modal-year">2026</span>
+      </div>
+      <div class="cred-modal-main">
+        <span class="mono cred-modal-num" id="cred-modal-num">No. 01</span>
+        <h3 class="cred-modal-title" id="cred-modal-title">Title</h3>
+        <p class="cred-modal-highlight" id="cred-modal-highlight"></p>
+        <p class="cred-modal-details" id="cred-modal-details"></p>
+        <div class="cred-modal-skills" id="cred-modal-skills"></div>
+      </div>
+      <div class="cred-modal-footer">
+        <div class="cred-modal-meta">
+          <span class="mono" id="cred-modal-issuer">Issuer</span>
+          <span class="mono" id="cred-modal-id">ID</span>
+        </div>
+        <div class="cred-modal-actions">
+          <button class="text-link mono" id="cred-modal-prev" type="button">&larr; Prev</button>
+          <button class="text-link mono" id="cred-modal-next" type="button">Next &rarr;</button>
+          <a href="#finale" class="editorial-btn mono" id="cred-modal-verify">Verify &nearr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="/src/main.js"></script>
 </body>
 
