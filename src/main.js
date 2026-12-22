@@ -256,14 +256,24 @@ function setupRedString() {
   svgOverlay.style.height = `${totalHeight}px`;
 
   const isMobile = window.innerWidth <= 960;
-  const start = getAnchorPoint('start');
+  // Use the top of .kinetic-marquee (right where the pinned hero unpins) as the exact start Y
+  const marqueeEl = document.querySelector('.kinetic-marquee');
+  const wrapRect = wrapper.getBoundingClientRect();
+  let start = getAnchorPoint('start');
+  if (marqueeEl) {
+    const mRect = marqueeEl.getBoundingClientRect();
+    start = {
+      x: totalWidth / 2,
+      y: mRect.top - wrapRect.top
+    };
+  }
   const about = getAnchorPoint('about');
   const stack = getAnchorPoint('stack');
   const finale = getAnchorPoint('finale');
 
   if (!start || !finale) return;
 
-  const points = [start, { x: start.x, y: start.y + 110 }];
+  const points = [start, { x: start.x, y: start.y + 90 }];
   if (about) points.push(about);
 
   if (!isMobile) {
@@ -302,11 +312,11 @@ function setupRedString() {
   if (stringScrollTrigger) stringScrollTrigger.kill();
 
   stringScrollTrigger = ScrollTrigger.create({
-    trigger: '#about',
-    start: 'top 95%',
+    trigger: '.kinetic-marquee',
+    start: 'top bottom',
     endTrigger: '#hands-stage',
     end: 'top 52%',
-    scrub: 0.45,
+    scrub: 0.35,
     onUpdate: (self) => {
       const progress = self.progress;
       const drawLen = totalLength * progress;
@@ -350,18 +360,28 @@ document.querySelectorAll('.toggle-detail-btn').forEach((btn) => {
   });
 });
 
-// 7. Interactive Credentials Filter
+// 7. Interactive Credentials Filter & About Terminal Tabs
 document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#cred-filters .filter-btn').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     const type = btn.dataset.cred;
-    document.querySelectorAll('.cred-card').forEach((card) => {
+    document.querySelectorAll('.cert-frame').forEach((card) => {
       const match = type === 'all' || card.dataset.credType === type;
       card.classList.toggle('is-hidden', !match);
     });
     setupRedString();
     ScrollTrigger.refresh();
+  });
+});
+
+document.querySelectorAll('#terminal-tabs .term-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#terminal-tabs .term-tab').forEach((t) => t.classList.remove('active'));
+    tab.classList.add('active');
+    const target = tab.dataset.tab;
+    document.getElementById('terminal-panel-profile')?.classList.toggle('is-hidden', target !== 'profile');
+    document.getElementById('terminal-panel-stack')?.classList.toggle('is-hidden', target !== 'stack');
   });
 });
 
@@ -603,10 +623,34 @@ function setupHandsFinale() {
   }
 }
 
+// 12b. 3D Book-Opening Scroll Animation for Resume Dossier
+function setupResumeBookAnimation() {
+  const bookCover = document.getElementById('book-cover');
+  const bookStage = document.getElementById('book-stage');
+  if (!bookCover || !bookStage) return;
+
+  gsap.fromTo(
+    bookCover,
+    { rotateY: 0, opacity: 1 },
+    {
+      rotateY: -160,
+      opacity: 0,
+      ease: 'power2.inOut',
+      scrollTrigger: {
+        trigger: bookStage,
+        start: 'top 78%',
+        end: 'top 24%',
+        scrub: 0.65
+      }
+    }
+  );
+}
+
 // Initialize everything on load
 window.addEventListener('load', () => {
   setupHeroVideoScrub();
   setupHandsFinale();
+  setupResumeBookAnimation();
   setupRedString();
   parsePdfToResumeUI('/media/resume.pdf', 'RESUME.PDF');
   ScrollTrigger.refresh();

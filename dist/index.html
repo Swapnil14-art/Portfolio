@@ -10,8 +10,8 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
     rel="stylesheet"
   />
-  <script type="module" crossorigin src="/assets/index-Dl2ndbfR.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CmtCCRf8.css">
+  <script type="module" crossorigin src="/assets/index-Dk8ueuUI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-ui7-ECRy.css">
 </head>
 <body>
   <!-- Subtle film grain & custom editorial cursor -->
@@ -165,24 +165,44 @@
           </div>
 
           <aside class="about-ledger reveal-up">
-            <div class="ledger-card tilt-card">
-              <div class="ledger-row">
-                <span class="mono ledger-key">DEGREE</span>
-                <span class="ledger-val">B.S. / B.Tech in Software Engineering</span>
+            <div class="blueprint-terminal tilt-card">
+              <div class="terminal-topbar">
+                <div class="terminal-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="terminal-tabs" id="terminal-tabs">
+                  <button class="term-tab mono active" data-tab="profile">profile.json</button>
+                  <button class="term-tab mono" data-tab="stack">stack.ts</button>
+                </div>
               </div>
-              <div class="ledger-row">
-                <span class="mono ledger-key">STATUS</span>
-                <span class="ledger-val">College Undergraduate · Class of 2027</span>
+              <div class="terminal-body" id="terminal-panel-profile">
+                <div class="ledger-row">
+                  <span class="mono ledger-key">DEGREE</span>
+                  <span class="ledger-val">B.S. / B.Tech in Software Engineering</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="mono ledger-key">STATUS</span>
+                  <span class="ledger-val">College Undergraduate · Class of 2027</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="mono ledger-key">FOCUS</span>
+                  <span class="ledger-val">Full-Stack Systems, Distributed Apps &amp; UI Motion</span>
+                </div>
+                <div class="ledger-row">
+                  <span class="mono ledger-key">CURRENTLY</span>
+                  <span class="ledger-val status-active">
+                    <span class="pulse-dot"></span> Building &amp; Open to SWE Roles
+                  </span>
+                </div>
               </div>
-              <div class="ledger-row">
-                <span class="mono ledger-key">FOCUS</span>
-                <span class="ledger-val">Full-Stack Systems, Distributed Apps &amp; UI Motion</span>
-              </div>
-              <div class="ledger-row">
-                <span class="mono ledger-key">CURRENTLY</span>
-                <span class="ledger-val status-active">
-                  <span class="pulse-dot"></span> Building &amp; Open to SWE Roles
-                </span>
+              <div class="terminal-body is-hidden" id="terminal-panel-stack">
+                <pre class="code-snippet mono"><code><span class="c-muted">// core engineering toolkit</span>
+<span class="c-red">export const</span> stack = {
+  languages: [<span class="c-paper">"TypeScript"</span>, <span class="c-paper">"Go"</span>, <span class="c-paper">"Python"</span>, <span class="c-paper">"C++"</span>],
+  frontend:  [<span class="c-paper">"React"</span>, <span class="c-paper">"Next.js"</span>, <span class="c-paper">"GSAP"</span>, <span class="c-paper">"WebGL"</span>],
+  backend:   [<span class="c-paper">"FastAPI"</span>, <span class="c-paper">"Redis"</span>, <span class="c-paper">"PostgreSQL"</span>, <span class="c-paper">"gRPC"</span>],
+  infra:     [<span class="c-paper">"Docker"</span>, <span class="c-paper">"Linux"</span>, <span class="c-paper">"Cloudflare"</span>, <span class="c-paper">"CI/CD"</span>]
+};</code></pre>
               </div>
             </div>
           </aside>
@@ -214,6 +234,11 @@
           <!-- Project 01 -->
           <article class="project-row project-left reveal-up" data-category="systems">
             <div class="project-card tilt-card">
+              <div class="window-chrome">
+                <div class="window-dots"><span></span><span></span><span></span></div>
+                <span class="mono window-url">chronos.engine // go-redis</span>
+                <span class="mono window-live">● LIVE</span>
+              </div>
               <div class="project-meta">
                 <span class="mono project-num">01</span>
                 <span class="mono project-year">2026 // SYSTEMS &amp; INFRA</span>
@@ -246,6 +271,11 @@
           <article class="project-row project-right reveal-up" data-category="ai">
             <div class="thread-anchor project-anchor" data-thread-anchor="p2"></div>
             <div class="project-card tilt-card">
+              <div class="window-chrome">
+                <div class="window-dots"><span></span><span></span><span></span></div>
+                <span class="mono window-url">loomcode.cli // ast-webgl</span>
+                <span class="mono window-live">● LIVE</span>
+              </div>
               <div class="project-meta">
                 <span class="mono project-num">02</span>
                 <span class="mono project-year">2026 // AI &amp; DEVTOOLS</span>
@@ -276,6 +306,11 @@
           <!-- Project 03 -->
           <article class="project-row project-left reveal-up" data-category="web">
             <div class="project-card tilt-card">
+              <div class="window-chrome">
+                <div class="window-dots"><span></span><span></span><span></span></div>
+                <span class="mono window-url">syncspace.app // yjs-crdt</span>
+                <span class="mono window-live">● LIVE</span>
+              </div>
               <div class="project-meta">
                 <span class="mono project-num">03</span>
                 <span class="mono project-year">2025 // REAL-TIME WEB</span>
@@ -308,6 +343,11 @@
           <article class="project-row project-right reveal-up" data-category="web">
             <div class="thread-anchor project-anchor" data-thread-anchor="p4"></div>
             <div class="project-card tilt-card">
+              <div class="window-chrome">
+                <div class="window-dots"><span></span><span></span><span></span></div>
+                <span class="mono window-url">pulse.campus // edge-api</span>
+                <span class="mono window-live">● LIVE</span>
+              </div>
               <div class="project-meta">
                 <span class="mono project-num">04</span>
                 <span class="mono project-year">2025 // CAMPUS UTILITY</span>
@@ -362,67 +402,105 @@
           </div>
 
           <div class="credentials-list">
-            <div class="cred-card reveal-up" data-cred-type="achieve">
-              <div class="cred-top">
-                <span class="mono cred-badge">ACHIEVEMENT // 01</span>
-                <span class="mono cred-year">2026</span>
+            <div class="cert-frame reveal-up tilt-card" data-cred-type="achieve">
+              <div class="cert-mat">
+                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-header-row">
+                  <span class="mono cred-badge">CERTIFICATE OF ACHIEVEMENT // NO. 01</span>
+                  <span class="mono cred-year">2026</span>
+                </div>
+                <p class="cert-kicker mono">AWARDED FOR EXCELLENCE IN SYSTEMS</p>
+                <h3 class="cred-title">1st Place — National Collegiate Hackathon</h3>
+                <p class="cred-issuer">Built an AI-assisted distributed incident responder in 36 hours out of 180+ competing teams.</p>
+                <div class="cert-footer-row">
+                  <div class="cert-sig">
+                    <span class="sig-line"></span>
+                    <span class="mono sig-label">HACKATHON JURY</span>
+                  </div>
+                  <div class="cert-wax-seal" aria-hidden="true"><span>★</span></div>
+                  <a href="#finale" class="project-link mono">VERIFY ↗</a>
+                </div>
               </div>
-              <h3 class="cred-title">1st Place — National Collegiate Hackathon</h3>
-              <p class="cred-issuer">Built an AI-assisted distributed incident responder in 36 hours out of 180+ teams.</p>
-              <a href="#finale" class="project-link mono">CREDENTIAL ↗</a>
             </div>
 
-            <div class="cred-card reveal-up" data-cred-type="cert">
-              <div class="cred-top">
-                <span class="mono cred-badge">CERTIFICATION // 02</span>
-                <span class="mono cred-year">2026</span>
+            <div class="cert-frame reveal-up tilt-card" data-cred-type="cert">
+              <div class="cert-mat">
+                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-header-row">
+                  <span class="mono cred-badge">OFFICIAL CREDENTIAL // NO. 02</span>
+                  <span class="mono cred-year">2026</span>
+                </div>
+                <p class="cert-kicker mono">AMAZON WEB SERVICES</p>
+                <h3 class="cred-title">AWS Certified Cloud Practitioner</h3>
+                <p class="cred-issuer">Verified proficiency in cloud architecture, IAM security, networking, and serverless compute.</p>
+                <div class="cert-footer-row">
+                  <div class="cert-sig">
+                    <span class="sig-line"></span>
+                    <span class="mono sig-label">AWS TRAINING</span>
+                  </div>
+                  <div class="cert-wax-seal" aria-hidden="true"><span>✦</span></div>
+                  <a href="#finale" class="project-link mono">VERIFY ID ↗</a>
+                </div>
               </div>
-              <h3 class="cred-title">AWS Certified Cloud Practitioner</h3>
-              <p class="cred-issuer">Amazon Web Services · Cloud architecture, IAM, networking, and serverless compute.</p>
-              <a href="#finale" class="project-link mono">VERIFY ID ↗</a>
             </div>
 
-            <div class="cred-card reveal-up" data-cred-type="achieve">
-              <div class="cred-top">
-                <span class="mono cred-badge">ACHIEVEMENT // 03</span>
-                <span class="mono cred-year">2025</span>
+            <div class="cert-frame reveal-up tilt-card" data-cred-type="achieve">
+              <div class="cert-mat">
+                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-header-row">
+                  <span class="mono cred-badge">ACADEMIC HONORS // NO. 03</span>
+                  <span class="mono cred-year">2025</span>
+                </div>
+                <p class="cert-kicker mono">COLLEGE OF ENGINEERING</p>
+                <h3 class="cred-title">Dean's List &amp; Top 5% Engineering Cohort</h3>
+                <p class="cred-issuer">Recognized across consecutive semesters for systems programming, OS &amp; algorithms coursework.</p>
+                <div class="cert-footer-row">
+                  <div class="cert-sig">
+                    <span class="sig-line"></span>
+                    <span class="mono sig-label">OFFICE OF DEAN</span>
+                  </div>
+                  <div class="cert-wax-seal" aria-hidden="true"><span>★</span></div>
+                  <a href="#finale" class="project-link mono">TRANSCRIPT ↗</a>
+                </div>
               </div>
-              <h3 class="cred-title">Dean's List &amp; Top 5% Engineering Cohort</h3>
-              <p class="cred-issuer">Recognized across consecutive semesters for systems programming &amp; algorithms coursework.</p>
-              <a href="#finale" class="project-link mono">TRANSCRIPT ↗</a>
             </div>
 
-            <div class="cred-card reveal-up" data-cred-type="cert">
-              <div class="cred-top">
-                <span class="mono cred-badge">CERTIFICATION // 04</span>
-                <span class="mono cred-year">2025</span>
+            <div class="cert-frame reveal-up tilt-card" data-cred-type="cert">
+              <div class="cert-mat">
+                <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+                <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+                <div class="cert-header-row">
+                  <span class="mono cred-badge">SPECIALIZATION // NO. 04</span>
+                  <span class="mono cred-year">2025</span>
+                </div>
+                <p class="cert-kicker mono">META &amp; DEEPLEARNING.AI</p>
+                <h3 class="cred-title">Full-Stack Architecture &amp; ML Foundations</h3>
+                <p class="cred-issuer">Production React systems, API security, and neural network engineering.</p>
+                <div class="cert-footer-row">
+                  <div class="cert-sig">
+                    <span class="sig-line"></span>
+                    <span class="mono sig-label">PROGRAM DIRECTOR</span>
+                  </div>
+                  <div class="cert-wax-seal" aria-hidden="true"><span>✦</span></div>
+                  <a href="#finale" class="project-link mono">VERIFY ID ↗</a>
+                </div>
               </div>
-              <h3 class="cred-title">Meta / DeepLearning.AI Full-Stack &amp; ML</h3>
-              <p class="cred-issuer">Production React architecture, API security, and neural network foundations.</p>
-              <a href="#finale" class="project-link mono">VERIFY ID ↗</a>
-            </div>
-
-            <div class="cred-card reveal-up" data-cred-type="achieve">
-              <div class="cred-top">
-                <span class="mono cred-badge">ACHIEVEMENT // 05</span>
-                <span class="mono cred-year">2025</span>
-              </div>
-              <h3 class="cred-title">Open Source Contributor — 15+ Merged PRs</h3>
-              <p class="cred-issuer">Contributed bug fixes, TypeScript types, and CLI optimizations to developer tooling repos.</p>
-              <a href="https://github.com" target="_blank" rel="noreferrer" class="project-link mono">GITHUB ↗</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 5: LIVE PDF-POWERED RESUME DOSSIER -->
+    <!-- SECTION 5: 3D BOOK-OPENING RESUME DOSSIER (LIVE FROM PDF) -->
     <section id="resume" class="section resume-section">
       <div class="container">
         <div class="section-header-split reveal-mask">
           <div>
             <span class="mono section-index">04 // CURRICULUM VITAE</span>
-            <h2 class="section-title">Resume, <em>rendered live</em> from PDF.</h2>
+            <h2 class="section-title">Resume, <em>unfolding</em> from the book.</h2>
           </div>
           <div class="resume-actions">
             <label class="cta-btn mono upload-pdf-label" for="resume-upload-input">
@@ -440,17 +518,50 @@
           </div>
         </div>
 
-        <div class="resume-dossier reveal-up">
-          <div class="dossier-bar">
-            <span class="mono dossier-status" id="resume-source-status">
-              <span class="pulse-dot"></span> PARSING /media/resume.pdf
-            </span>
-            <span class="mono dossier-hint">Replace public/media/resume.pdf anytime to auto-update</span>
-          </div>
+        <!-- 3D Scroll-Triggered Book Stage -->
+        <div class="book-stage" id="book-stage">
+          <div class="book-3d" id="book-3d">
+            <!-- Red String Bookmark Ribbon -->
+            <div class="book-ribbon" aria-hidden="true"></div>
 
-          <div class="dossier-body" id="resume-parsed-body">
-            <!-- Dynamically populated by pdfjs-dist from /media/resume.pdf -->
-            <p class="mono" style="color: var(--text-muted)">Loading resume data from PDF...</p>
+            <!-- Inner Left Page (Index & PDF Status) -->
+            <div class="book-page book-page-left">
+              <div class="page-inner">
+                <span class="mono page-kicker">EDITION // 2026–2027</span>
+                <h3 class="page-left-title">Engineering<br /><em>Dossier</em></h3>
+                <p class="page-left-desc">
+                  Every line on the opposite page is parsed live from your uploaded PDF file,
+                  styled natively to match this portfolio.
+                </p>
+                <div class="dossier-status-box">
+                  <span class="mono dossier-status" id="resume-source-status">
+                    <span class="pulse-dot"></span> PARSING /media/resume.pdf
+                  </span>
+                  <span class="mono dossier-hint">Replace public/media/resume.pdf anytime</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inner Right Page (Live Parsed PDF Resume Contents) -->
+            <div class="book-page book-page-right">
+              <div class="dossier-body" id="resume-parsed-body">
+                <p class="mono" style="color: var(--text-muted)">Loading resume data from PDF...</p>
+              </div>
+            </div>
+
+            <!-- 3D Front Cover that swings open on scroll -->
+            <div class="book-cover" id="book-cover">
+              <div class="cover-face cover-front">
+                <span class="mono cover-tag">VOL. IV // SOFTWARE ENGINEERING</span>
+                <div class="cover-center">
+                  <div class="cover-emblem">✦</div>
+                  <h3 class="cover-title">Curriculum<br /><em>Vitae</em></h3>
+                  <span class="mono cover-sub">SCROLL TO OPEN DOSSIER</span>
+                </div>
+                <span class="mono cover-footer">BOUND BY THE RED STRING</span>
+              </div>
+              <div class="cover-face cover-back"></div>
+            </div>
           </div>
         </div>
       </div>
