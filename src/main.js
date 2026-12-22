@@ -694,7 +694,34 @@ const resumeStatus = document.getElementById('resume-source-status');
 const resumeUploadInput = document.getElementById('resume-upload-input');
 const resumeDownloadBtn = document.getElementById('resume-download-btn');
 
-const SECTION_KEYWORDS = /^(EDUCATION|EXPERIENCE|WORK EXPERIENCE|PROJECTS|SKILLS|TECHNICAL SKILLS|CERTIFICATIONS|ACHIEVEMENTS|AWARDS|SUMMARY|PUBLICATIONS|LEADERSHIP)/i;
+const SECTION_KEYWORDS = /^(ABOUT|CONTACT|LINKS|TECHNICAL SKILLS|SKILLS|EDUCATION|EXPERIENCE|WORK EXPERIENCE|PROJECTS|POSITIONS OF RESPONSIBILITY|CERTIFICATIONS|ACHIEVEMENTS|AWARDS|SUMMARY|PUBLICATIONS|LEADERSHIP)\s*$/i;
+
+function groupItemsByY(items) {
+  const sorted = [...items]
+    .filter((item) => 'str' in item && item.str.trim() !== '')
+    .sort((a, b) => {
+      const dy = b.transform[5] - a.transform[5];
+      if (Math.abs(dy) > 4) return dy;
+      return a.transform[4] - b.transform[4];
+    });
+
+  const lines = [];
+  let currentLine = '';
+  let lastY = null;
+
+  for (const item of sorted) {
+    const y = item.transform[5];
+    if (lastY !== null && Math.abs(y - lastY) > 4.5) {
+      if (currentLine.trim()) lines.push(currentLine.trim());
+      currentLine = item.str;
+    } else {
+      currentLine += (currentLine && item.str ? ' ' : '') + item.str;
+    }
+    lastY = y;
+  }
+  if (currentLine.trim()) lines.push(currentLine.trim());
+  return lines;
+}
 
 function renderParsedResumeLines(lines) {
   if (!resumeBody) return;
@@ -702,11 +729,11 @@ function renderParsedResumeLines(lines) {
 
   const cleanLines = lines.map((l) => l.trim()).filter(Boolean);
   if (cleanLines.length === 0) {
-    resumeBody.innerHTML = '<p class="mono">No selectable text found in this PDF.</p>';
+    resumeBody.innerHTML = '<p class="mono muted-note">No selectable text found in this PDF.</p>';
     return;
   }
 
-  // First 1-2 lines are treated as Name + Contact header
+  // Detect name/header lines before first section heading
   const headerBlock = document.createElement('div');
   headerBlock.className = 'resume-header-block';
 
@@ -725,7 +752,6 @@ function renderParsedResumeLines(lines) {
   }
   resumeBody.appendChild(headerBlock);
 
-  // Group remaining lines by section heading
   let currentHeading = 'OVERVIEW';
   let currentLines = [];
 
@@ -769,43 +795,63 @@ function renderParsedResumeLines(lines) {
 
 async function parsePdfToResumeUI(source, labelText) {
   try {
-    const loadingTask = pdfjsLib.getDocument(source);
+    let pdfInput = source;
+    if (typeof source === 'string') {
+      const resp = await fetch(source, { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${source}`);
+      const buffer = await resp.arrayBuffer();
+      pdfInput = { data: new Uint8Array(buffer) };
+    }
+
+    const loadingTask = pdfjsLib.getDocument(pdfInput);
     const pdf = await loadingTask.promise;
-    const allLines = [];
+
+    const leftColLines = [];
+    const rightColLines = [];
 
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
       const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1 });
       const textContent = await page.getTextContent();
-      let currentLine = '';
-      let lastY = null;
+      const splitX = viewport.width * 0.31;
 
+      const leftItems = [];
+      const rightItems = [];
       for (const item of textContent.items) {
-        if (!('str' in item)) continue;
-        const y = item.transform[5];
-        if (lastY !== null && Math.abs(y - lastY) > 4) {
-          if (currentLine.trim()) allLines.push(currentLine.trim());
-          currentLine = item.str;
+        if (!('str' in item) || !item.str.trim()) continue;
+        if (item.transform[4] < splitX) {
+          leftItems.push(item);
         } else {
-          currentLine += (currentLine && item.str ? ' ' : '') + item.str;
+          rightItems.push(item);
         }
-        lastY = y;
       }
-      if (currentLine.trim()) allLines.push(currentLine.trim());
+
+      // If it's a 2-column resume (like Swapnil's PDF), keep columns cleanly separated
+      if (leftItems.length > 0 && rightItems.length > 0) {
+        leftColLines.push(...groupItemsByY(leftItems));
+        rightColLines.push(...groupItemsByY(rightItems));
+      } else {
+        rightColLines.push(...groupItemsByY(textContent.items));
+      }
     }
 
-    renderParsedResumeLines(allLines);
+    const combinedLines =
+      leftColLines.length > 0 ? [...leftColLines, ...rightColLines] : rightColLines;
+
+    renderParsedResumeLines(combinedLines);
     if (resumeStatus) {
-      resumeStatus.innerHTML = `<span class="pulse-dot"></span> LIVE FROM ${labelText}`;
+      resumeStatus.textContent = `Loaded from ${labelText}`;
     }
     setupRedString();
     ScrollTrigger.refresh();
   } catch (err) {
+    console.error('Resume PDF load/parse error:', err);
     if (resumeStatus) {
-      resumeStatus.innerHTML = `<span class="pulse-dot"></span> PDF NOT FOUND — PLACE FILE AT public/media/resume.pdf`;
+      resumeStatus.textContent = `Preview unavailable — download ${labelText}`;
     }
     if (resumeBody) {
       resumeBody.innerHTML =
-        '<p class="mono" style="color: var(--text-muted)">Upload a PDF above or place your resume at public/media/resume.pdf to render it live.</p>';
+        '<p class="mono muted-note">Could not parse PDF preview in this browser. Click Download PDF &nearr; above to view the real file.</p>';
     }
   }
 }
@@ -907,9 +953,9 @@ function setupResumeBookAnimation() {
       ease: 'power2.inOut',
       scrollTrigger: {
         trigger: bookStage,
-        start: 'top 78%',
-        end: 'top 24%',
-        scrub: 0.65
+        start: 'top 92%',
+        end: 'top 42%',
+        scrub: 0.55
       }
     }
   );
