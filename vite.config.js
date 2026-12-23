@@ -50,10 +50,26 @@ function serveMediaFolderPlugin() {
     },
     closeBundle() {
       const outMediaDir = path.resolve(__dirname, 'dist/media');
-      if (fs.existsSync(mediaDir)) {
-        fs.mkdirSync(outMediaDir, { recursive: true });
-        fs.cpSync(mediaDir, outMediaDir, { recursive: true, force: true });
-      }
+      if (!fs.existsSync(mediaDir)) return;
+      const copySafe = (srcDir, destDir) => {
+        fs.mkdirSync(destDir, { recursive: true });
+        for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+          const srcPath = path.join(srcDir, entry.name);
+          const destPath = path.join(destDir, entry.name);
+          if (entry.isDirectory()) {
+            copySafe(srcPath, destPath);
+          } else {
+            try {
+              const sStat = fs.statSync(srcPath);
+              if (fs.existsSync(destPath) && fs.statSync(destPath).size === sStat.size) continue;
+              fs.copyFileSync(srcPath, destPath);
+            } catch {
+              // File locked by active preview server; keep existing copy
+            }
+          }
+        }
+      };
+      copySafe(mediaDir, outMediaDir);
     }
   };
 }

@@ -361,41 +361,90 @@ function setupRedString() {
 
   if (stringScrollTrigger) stringScrollTrigger.kill();
 
-  stringScrollTrigger = ScrollTrigger.create({
-    trigger: '#about',
-    start: 'top bottom',
-    endTrigger: '#hands-stage',
-    end: 'top 52%',
-    scrub: 0.35,
-    onUpdate: (self) => {
-      const progress = self.progress;
-      const drawn = combinedLength * progress;
+  // Precompute arc-length → Y lookup tables so the red string tip stays Y-locked inside the visible viewport!
+  function buildYLookup(pathEl, len, samples = 320) {
+    if (!pathEl || len <= 0) return [];
+    const table = [];
+    for (let i = 0; i <= samples; i++) {
+      const s = (i / samples) * len;
+      const pt = pathEl.getPointAtLength(s);
+      table.push({ s, y: pt.y });
+    }
+    return table;
+  }
 
-      if (topActivePath && topLength > 0) {
-        const topDrawn = Math.min(topLength, drawn);
-        topActivePath.style.strokeDashoffset = `${topLength - topDrawn}`;
-      }
-
-      const mainDrawn = Math.max(0, Math.min(mainLength, drawn - topLength - gapLength));
-      activePath.style.strokeDashoffset = `${mainLength - mainDrawn}`;
-
-      if (tipCircle) {
-        if (drawn > 0 && drawn < topLength && topActivePath) {
-          const pt = topActivePath.getPointAtLength(drawn);
-          tipCircle.setAttribute('cx', pt.x);
-          tipCircle.setAttribute('cy', pt.y);
-          tipCircle.setAttribute('opacity', '1');
-        } else if (mainDrawn > 0 && mainDrawn < mainLength) {
-          const pt = activePath.getPointAtLength(mainDrawn);
-          tipCircle.setAttribute('cx', pt.x);
-          tipCircle.setAttribute('cy', pt.y);
-          tipCircle.setAttribute('opacity', '1');
-        } else {
-          tipCircle.setAttribute('opacity', '0');
-        }
+  function findLengthForY(table, targetY) {
+    if (table.length === 0) return 0;
+    if (targetY <= table[0].y) return 0;
+    const last = table[table.length - 1];
+    if (targetY >= last.y) return last.s;
+    // Scan forward for first segment crossing targetY (handles small local dips cleanly)
+    for (let i = 1; i < table.length; i++) {
+      const prev = table[i - 1];
+      const curr = table[i];
+      if (curr.y >= targetY) {
+        const span = Math.max(0.001, curr.y - prev.y);
+        const t = Math.max(0, Math.min(1, (targetY - prev.y) / span));
+        return prev.s + t * (curr.s - prev.s);
       }
     }
+    return last.s;
+  }
+
+  const topTable = buildYLookup(topActivePath, topLength, 140);
+  const mainTable = buildYLookup(activePath, mainLength, 520);
+  const topEndY = topTable.length > 0 ? topTable[topTable.length - 1].y : 0;
+  const mainStartY = mainTable.length > 0 ? mainTable[0].y : 0;
+  const mainEndY = mainTable.length > 0 ? mainTable[mainTable.length - 1].y : 0;
+
+  const updateRedStringToViewport = () => {
+    const wrapDocTop = wrapper.getBoundingClientRect().top + window.scrollY;
+    // Keep the glowing red thread tip anchored right at ~62% down the visible screen
+    const targetY = window.scrollY - wrapDocTop + window.innerHeight * 0.62;
+
+    let tipPt = null;
+
+    if (topActivePath && topLength > 0) {
+      if (targetY < topEndY) {
+        const sTop = findLengthForY(topTable, targetY);
+        topActivePath.style.strokeDashoffset = `${topLength - sTop}`;
+        if (sTop > 4) tipPt = topActivePath.getPointAtLength(sTop);
+      } else {
+        topActivePath.style.strokeDashoffset = '0';
+      }
+    }
+
+    if (mainLength > 0) {
+      if (targetY <= mainStartY) {
+        activePath.style.strokeDashoffset = `${mainLength}`;
+      } else if (targetY >= mainEndY) {
+        activePath.style.strokeDashoffset = '0';
+      } else {
+        const sMain = findLengthForY(mainTable, targetY);
+        activePath.style.strokeDashoffset = `${mainLength - sMain}`;
+        tipPt = activePath.getPointAtLength(sMain);
+      }
+    }
+
+    if (tipCircle) {
+      if (tipPt) {
+        tipCircle.setAttribute('cx', tipPt.x);
+        tipCircle.setAttribute('cy', tipPt.y);
+        tipCircle.setAttribute('opacity', '1');
+      } else {
+        tipCircle.setAttribute('opacity', '0');
+      }
+    }
+  };
+
+  stringScrollTrigger = ScrollTrigger.create({
+    trigger: '#smooth-wrapper',
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: updateRedStringToViewport,
+    onRefresh: updateRedStringToViewport
   });
+  updateRedStringToViewport();
 }
 
 // 6. Horizontal Scroll Editorial Projects Gallery (src/data/projects.json)
@@ -1170,8 +1219,129 @@ function setupResumeBookAnimation() {
   );
 }
 
+// 14. Ambient 'Your Name' (Kimi no Na wa) Starfield & Tiamat Comet Streak Canvas
+function setupCometSky() {
+  const canvas = document.getElementById('comet-sky-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  let w = 0;
+  let h = 0;
+  const stars = [];
+  const comets = [];
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    stars.length = 0;
+    const count = Math.min(95, Math.floor((w * h) / 14500));
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.6 + Math.random() * 1.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.008 + Math.random() * 0.02,
+        tint: i % 9 === 0 ? '212, 82, 86' : '230, 228, 223'
+      });
+    }
+  };
+
+  const spawnComet = () => {
+    const isSplit = Math.random() > 0.35;
+    comets.push({
+      x: Math.random() * w * 0.45 - 60,
+      y: Math.random() * h * 0.35 - 40,
+      vx: 3.4 + Math.random() * 2.2,
+      vy: 1.55 + Math.random() * 1.1,
+      len: 170 + Math.random() * 150,
+      life: 0,
+      maxLife: 115 + Math.random() * 65,
+      split: isSplit
+    });
+  };
+
+  resize();
+  window.addEventListener('resize', resize);
+  spawnComet();
+
+  let tick = 0;
+  const render = () => {
+    tick++;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle twinkling starlight
+    for (const s of stars) {
+      const twinkle = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(tick * s.speed + s.phase));
+      ctx.fillStyle = `rgba(${s.tint}, ${twinkle.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Spawn a gentle Tiamat-style shooting comet every few seconds
+    if (tick % 320 === 0 && comets.length < 2) spawnComet();
+
+    for (let i = comets.length - 1; i >= 0; i--) {
+      const c = comets[i];
+      c.x += c.vx;
+      c.y += c.vy;
+      c.life++;
+
+      const alpha =
+        c.life < 18 ? c.life / 18 : Math.max(0, 1 - (c.life - 18) / (c.maxLife - 18));
+
+      const tailX = c.x - (c.vx / Math.hypot(c.vx, c.vy)) * c.len;
+      const tailY = c.y - (c.vy / Math.hypot(c.vx, c.vy)) * c.len;
+
+      // Primary paper-white → crimson comet tail (strictly hero frame palette)
+      const grad = ctx.createLinearGradient(c.x, c.y, tailX, tailY);
+      grad.addColorStop(0, `rgba(235, 233, 228, ${(alpha * 0.65).toFixed(3)})`);
+      grad.addColorStop(0.35, `rgba(196, 194, 188, ${(alpha * 0.34).toFixed(3)})`);
+      grad.addColorStop(0.72, `rgba(196, 30, 36, ${(alpha * 0.16).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(196, 30, 36, 0)');
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+
+      // Secondary delicate crimson fragment
+      if (c.split) {
+        const fragGrad = ctx.createLinearGradient(c.x - 16, c.y + 12, tailX - 24, tailY + 26);
+        fragGrad.addColorStop(0, `rgba(220, 96, 98, ${(alpha * 0.42).toFixed(3)})`);
+        fragGrad.addColorStop(0.55, `rgba(196, 30, 36, ${(alpha * 0.18).toFixed(3)})`);
+        fragGrad.addColorStop(1, 'rgba(196, 30, 36, 0)');
+        ctx.strokeStyle = fragGrad;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(c.x - 16, c.y + 12);
+        ctx.lineTo(tailX - 24, tailY + 26);
+        ctx.stroke();
+      }
+
+      if (c.life >= c.maxLife || c.x > w + 200 || c.y > h + 200) {
+        comets.splice(i, 1);
+      }
+    }
+
+    requestAnimationFrame(render);
+  };
+  render();
+}
+
 // Initialize everything on load
 window.addEventListener('load', () => {
+  setupCometSky();
   setupHeroVideoScrub();
   setupHorizontalWork();
   setupHandsFinale();
