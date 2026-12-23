@@ -145,162 +145,35 @@
       </div>
     </section>
 
-    <!-- 02. WORK: RULED EDITORIAL INDEX -->
-    <section id="work" class="section work-section">
+    <!-- 02. WORK: HORIZONTAL SCROLL EDITORIAL GALLERY (JSON-DRIVEN) -->
+    <section id="work" class="h-work-section">
       <div class="butterfly-ambient butterfly-work" aria-hidden="true">
         <video class="butterfly-video" src="/media/butterfly.mp4" autoplay loop muted playsinline></video>
       </div>
 
-      <div class="container">
-        <div class="section-top-row reveal-up">
-          <div>
-            <span class="mono section-index">02 &mdash; Selected Work</span>
-            <h2 class="display-title">
-              Built for <em>clarity</em> &amp; <em>scale.</em>
-            </h2>
-          </div>
-
-          <div class="text-filters" id="project-filters" role="tablist" aria-label="Filter projects">
-            <button class="filter-btn mono active" data-filter="all" type="button">All</button>
-            <button class="filter-btn mono" data-filter="systems" type="button">Systems</button>
-            <button class="filter-btn mono" data-filter="ai" type="button">AI &amp; Tools</button>
-            <button class="filter-btn mono" data-filter="web" type="button">Web</button>
-          </div>
+      <!-- Persistent Top Micro-Header inside pinned horizontal viewport -->
+      <div class="h-work-chrome">
+        <div class="h-work-chrome-left">
+          <span class="mono section-index" style="margin-bottom:0">02 &mdash; Selected Work</span>
+          <span class="mono h-work-kicker">Built for <em>clarity</em> &amp; <em>scale.</em></span>
         </div>
-
-        <div class="work-index">
-          <!-- Row 01 -->
-          <article class="work-row project-row reveal-up" data-category="systems">
-            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
-              <span class="mono work-num">01</span>
-              <span class="work-name">Chronos</span>
-              <span class="work-subtitle">Distributed Task Scheduler</span>
-              <span class="mono work-meta">Systems &middot; 2026</span>
-              <span class="mono work-toggle">+</span>
-            </button>
-            <div class="work-row-panel">
-              <div class="work-panel-inner">
-                <p class="work-desc">
-                  Fault-tolerant job queue and cron engine built with Go and Redis Streams,
-                  featuring consistent hashing, dead-letter retries, and a live observability view.
-                </p>
-                <div class="work-specs">
-                  <div>
-                    <span class="mono spec-label">Outcome</span>
-                    <span class="spec-val">12,000+ jobs/sec in load tests &middot; sub-18ms p99 dispatch</span>
-                  </div>
-                  <div>
-                    <span class="mono spec-label">Stack</span>
-                    <span class="spec-val">Go &middot; Redis &middot; gRPC &middot; Docker</span>
-                  </div>
-                  <div class="spec-action">
-                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="thread-anchor project-anchor" data-thread-anchor="p1"></div>
-          </article>
-
-          <!-- Row 02 -->
-          <article class="work-row project-row reveal-up" data-category="ai">
-            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
-              <span class="mono work-num">02</span>
-              <span class="work-name">LoomCode</span>
-              <span class="work-subtitle">Semantic Codebase Graph</span>
-              <span class="mono work-meta">AI &amp; Tools &middot; 2026</span>
-              <span class="mono work-toggle">+</span>
-            </button>
-            <div class="work-row-panel">
-              <div class="work-panel-inner">
-                <p class="work-desc">
-                  AST-powered CLI and visualizer that maps dependencies across TypeScript and
-                  Python repositories to surface architectural bottlenecks quickly.
-                </p>
-                <div class="work-specs">
-                  <div>
-                    <span class="mono spec-label">Outcome</span>
-                    <span class="spec-val">Indexed 80k+ LOC repositories in under 400ms</span>
-                  </div>
-                  <div>
-                    <span class="mono spec-label">Stack</span>
-                    <span class="spec-val">TypeScript &middot; Tree-sitter &middot; React &middot; WebGL</span>
-                  </div>
-                  <div class="spec-action">
-                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="thread-anchor project-anchor" data-thread-anchor="p2"></div>
-          </article>
-
-          <!-- Row 03 -->
-          <article class="work-row project-row reveal-up" data-category="web">
-            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
-              <span class="mono work-num">03</span>
-              <span class="work-name">SyncSpace</span>
-              <span class="work-subtitle">CRDT Collaborative Canvas</span>
-              <span class="mono work-meta">Web &middot; 2025</span>
-              <span class="mono work-toggle">+</span>
-            </button>
-            <div class="work-row-panel">
-              <div class="work-panel-inner">
-                <p class="work-desc">
-                  Local-first multiplayer notes and diagramming workspace powered by Yjs CRDTs and
-                  WebSockets, with offline edits and conflict-free sync.
-                </p>
-                <div class="work-specs">
-                  <div>
-                    <span class="mono spec-label">Outcome</span>
-                    <span class="spec-val">Zero merge conflicts across 35+ concurrent editors</span>
-                  </div>
-                  <div>
-                    <span class="mono spec-label">Stack</span>
-                    <span class="spec-val">Next.js &middot; Yjs &middot; WebSockets &middot; PostgreSQL</span>
-                  </div>
-                  <div class="spec-action">
-                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="thread-anchor project-anchor" data-thread-anchor="p3"></div>
-          </article>
-
-          <!-- Row 04 -->
-          <article class="work-row project-row reveal-up" data-category="web">
-            <button class="work-row-trigger toggle-detail-btn" type="button" aria-expanded="false">
-              <span class="mono work-num">04</span>
-              <span class="work-name">Pulse</span>
-              <span class="work-subtitle">Campus Study &amp; Room Radar</span>
-              <span class="mono work-meta">Web &middot; 2025</span>
-              <span class="mono work-toggle">+</span>
-            </button>
-            <div class="work-row-panel">
-              <div class="work-panel-inner">
-                <p class="work-desc">
-                  Built for students to locate quiet study rooms, live lab availability, and peer
-                  study sessions in real time using lightweight edge caching.
-                </p>
-                <div class="work-specs">
-                  <div>
-                    <span class="mono spec-label">Outcome</span>
-                    <span class="spec-val">4,200+ active students &middot; 99.94% uptime on edge</span>
-                  </div>
-                  <div>
-                    <span class="mono spec-label">Stack</span>
-                    <span class="spec-val">Python &middot; FastAPI &middot; React &middot; Cloudflare</span>
-                  </div>
-                  <div class="spec-action">
-                    <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="thread-anchor project-anchor" data-thread-anchor="p4"></div>
-          </article>
+        <div class="h-work-controls">
+          <button class="h-nav-btn mono" id="h-work-prev" type="button" aria-label="Previous project">&lsaquo;</button>
+          <span class="mono h-work-counter" id="h-work-counter">*01 / 04</span>
+          <button class="h-nav-btn mono" id="h-work-next" type="button" aria-label="Next project">&rsaquo;</button>
         </div>
+      </div>
+
+      <!-- Horizontal Sliding Viewport & Track -->
+      <div class="h-work-viewport" id="h-work-viewport">
+        <div class="h-work-track" id="h-work-track">
+          <!-- Slides dynamically injected from src/data/projects.json -->
+        </div>
+      </div>
+
+      <!-- Thin bottom progress line -->
+      <div class="h-work-progress-track" aria-hidden="true">
+        <div class="h-work-progress-fill" id="h-work-progress-fill"></div>
       </div>
     </section>
 

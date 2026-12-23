@@ -1,0 +1,62 @@
+[
+  {
+    "id": "01",
+    "title": "Chronos",
+    "subtitle": "Distributed Task Scheduler",
+    "category": "Systems",
+    "year": "2026",
+    "layout": "magazine",
+    "description": "A fault-tolerant job queue and cron engine built with Go and Redis Streams, featuring consistent hashing, dead-letter retries, and real-time dispatch telemetry.",
+    "secondary": "Designed to keep distributed scheduling predictable under burst traffic, with clean worker isolation and graceful shutdowns.",
+    "outcome": "12,000+ jobs/sec · sub-18ms p99",
+    "stack": "Go · Redis · gRPC · Docker",
+    "sourceUrl": "https://github.com",
+    "image": "",
+    "imageCaption": "FIG. 01 — SCHEDULER TOPOLOGY"
+  },
+  {
+    "id": "02",
+    "title": "LoomCode",
+    "subtitle": "Semantic Codebase Graph",
+    "category": "AI & Tools",
+    "year": "2026",
+    "layout": "panorama",
+    "description": "An AST-powered CLI and visualizer that maps dependencies across large TypeScript and Python repositories, surfacing architectural bottlenecks immediately.",
+    "secondary": "Turns sprawling imports into an interactive spatial map you can actually reason about during refactors and code reviews.",
+    "outcome": "80k+ LOC indexed in < 400ms",
+    "stack": "TypeScript · Tree-sitter · React · WebGL",
+    "sourceUrl": "https://github.com",
+    "image": "",
+    "imageCaption": "FIG. 02 — DEPENDENCY GRAPH"
+  },
+  {
+    "id": "03",
+    "title": "SyncSpace",
+    "subtitle": "CRDT Collaborative Canvas",
+    "category": "Web",
+    "year": "2025",
+    "layout": "split-poster",
+    "description": "A local-first multiplayer notes and diagramming workspace powered by Yjs CRDTs and WebSockets, supporting seamless offline editing and conflict-free sync.",
+    "secondary": "Persists every edit locally in IndexedDB and merges smoothly the moment connectivity returns.",
+    "outcome": "Zero conflicts · 35+ live editors",
+    "stack": "Next.js · Yjs · WebSockets · PostgreSQL",
+    "sourceUrl": "https://github.com",
+    "image": "",
+    "imageCaption": "FIG. 03 — CANVAS INTERFACE"
+  },
+  {
+    "id": "04",
+    "title": "Pulse",
+    "subtitle": "Campus Study & Room Radar",
+    "category": "Web",
+    "year": "2025",
+    "layout": "centered-plate",
+    "description": "Built for students to discover quiet study rooms, live lab availability, and peer study sessions in real time using lightweight edge caching.",
+    "secondary": "Replaces scattered WhatsApp threads and guesswork with a single calm campus availability view.",
+    "outcome": "4,200+ students · 99.94% uptime",
+    "stack": "Python · FastAPI · React · Cloudflare",
+    "sourceUrl": "https://github.com",
+    "image": "",
+    "imageCaption": "FIG. 04 — LIVE ROOM RADAR"
+  }
+]

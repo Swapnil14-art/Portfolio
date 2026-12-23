@@ -1868,3 +1868,522 @@ code {
     padding: 1.65rem 1.4rem;
   }
 }
+
+/* =========================================================
+   02. WORK: HORIZONTAL SCROLL EDITORIAL GALLERY
+   4 distinct, non-repetitive magazine slide layouts
+   ========================================================= */
+.h-work-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+  background: var(--bg);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  z-index: 25;
+}
+
+.h-work-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4.5rem clamp(1.5rem, 4vw, 3.5rem) 1rem;
+  pointer-events: none;
+}
+
+.h-work-chrome-left {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.h-work-kicker {
+  color: var(--ink-muted);
+  font-size: 0.64rem;
+}
+
+.h-work-kicker em {
+  color: var(--paper);
+  font-size: 0.88rem;
+}
+
+.h-work-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  pointer-events: auto;
+}
+
+.h-nav-btn {
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  color: var(--paper);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.h-nav-btn:hover {
+  border-color: var(--crimson);
+  color: var(--crimson);
+}
+
+.h-work-counter {
+  font-size: 0.68rem;
+  color: var(--paper);
+  min-width: 68px;
+  text-align: center;
+}
+
+.h-work-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.h-work-track {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+}
+
+/* Continuous horizontal red string woven across all slides */
+.h-work-string-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  pointer-events: none;
+  z-index: 22;
+  overflow: visible;
+}
+
+.h-work-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(235, 231, 223, 0.1);
+  z-index: 40;
+}
+
+.h-work-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--crimson);
+}
+
+/* Base Slide */
+.h-slide {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  flex-shrink: 0;
+  padding: 8.5rem clamp(1.75rem, 5vw, 5rem) 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid rgba(235, 231, 223, 0.06);
+}
+
+/* Shared Slide Photo Frame (1 per slide) */
+.slide-photo-frame {
+  position: relative;
+  background:
+    radial-gradient(circle at 40% 35%, rgba(196, 30, 36, 0.09), transparent 65%),
+    #121212;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.slide-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.06);
+  display: block;
+  transition: filter 0.45s ease, transform 0.6s ease;
+}
+
+.slide-photo-frame:hover .slide-photo-img {
+  filter: grayscale(0%) contrast(1.04);
+  transform: scale(1.03);
+}
+
+.slide-photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.slide-photo-placeholder .ph-code {
+  color: var(--paper);
+  font-size: 0.66rem;
+}
+
+.slide-photo-placeholder .ph-hint {
+  font-size: 0.56rem;
+  color: var(--ink-dim);
+}
+
+/* Shared Oversized Slide Numeral & Rotating Circular Badge */
+.slide-big-num {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(2.8rem, 4.8vw, 4.6rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.slide-big-num span {
+  color: var(--crimson);
+}
+
+.rotating-badge-link {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--paper);
+  flex-shrink: 0;
+}
+
+.rotating-badge-link svg {
+  width: 100%;
+  height: 100%;
+  animation: spinBadge 18s linear infinite;
+}
+
+.rotating-badge-link .badge-plus {
+  position: absolute;
+  font-size: 1.25rem;
+  color: var(--crimson);
+  transition: transform 0.3s ease;
+}
+
+.rotating-badge-link:hover .badge-plus {
+  transform: rotate(90deg) scale(1.15);
+}
+
+@keyframes spinBadge {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.slide-kicker {
+  display: block;
+  color: var(--crimson);
+  font-size: 0.62rem;
+  margin-bottom: 0.65rem;
+}
+
+.slide-copy {
+  font-size: 0.94rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(235, 231, 223, 0.78);
+}
+
+.slide-copy-muted {
+  font-size: 0.88rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+
+/* --- LAYOUT A: MAGAZINE (Reference-inspired overlap + halo + badge) --- */
+.slide-magazine {
+  position: relative;
+  width: min(1240px, 100%);
+  height: 100%;
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.slide-magazine .mag-halo {
+  position: absolute;
+  left: 14%;
+  top: 8%;
+  width: clamp(240px, 28vw, 390px);
+  height: clamp(240px, 28vw, 390px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196, 30, 36, 0.17) 0%, rgba(196, 30, 36, 0.04) 55%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.slide-magazine .slide-photo-frame {
+  position: relative;
+  z-index: 3;
+  width: min(360px, 85%);
+  aspect-ratio: 3 / 4;
+  margin-top: 2.5rem;
+}
+
+.slide-magazine .mag-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+}
+
+.slide-magazine .mag-title {
+  font-family: var(--font-serif);
+  font-size: clamp(3.4rem, 6.2vw, 6rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  margin-left: -4.5rem;
+}
+
+.slide-magazine .mag-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.slide-magazine .mag-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.slide-magazine .mag-badge-pos {
+  position: absolute;
+  top: 6%;
+  right: 2%;
+  z-index: 8;
+}
+
+/* --- LAYOUT B: PANORAMA (Wide upper frame + ruled spec sheet below) --- */
+.slide-panorama {
+  width: min(1240px, 100%);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.25rem;
+}
+
+.slide-panorama .slide-photo-frame {
+  width: 100%;
+  height: clamp(230px, 42vh, 380px);
+}
+
+.slide-panorama .pano-bottom {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr auto;
+  gap: 2.5rem;
+  align-items: end;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.slide-panorama .pano-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 5vw, 4.6rem);
+  font-weight: 400;
+  line-height: 0.95;
+  color: var(--paper);
+}
+
+.slide-panorama .pano-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* --- LAYOUT C: SPLIT-POSTER (50/50 asymmetric right-bleed portrait) --- */
+.slide-split-poster {
+  width: min(1320px, 100%);
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.slide-split-poster .split-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 76%;
+}
+
+.slide-split-poster .split-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(3.4rem, 6vw, 5.8rem);
+  font-weight: 400;
+  line-height: 0.92;
+  color: var(--paper);
+  margin: 0.4rem 0 1.4rem;
+}
+
+.slide-split-poster .split-ledger {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.5rem;
+}
+
+.slide-split-poster .split-ledger-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.86rem;
+}
+
+.slide-split-poster .slide-photo-frame {
+  width: 100%;
+  height: 76%;
+}
+
+/* --- LAYOUT D: CENTERED-PLATE (Exhibition poster centered photo) --- */
+.slide-centered-plate {
+  position: relative;
+  width: min(1160px, 100%);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.5rem;
+}
+
+.slide-centered-plate .plate-top-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 5.4vw, 5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  color: var(--paper);
+}
+
+.slide-centered-plate .slide-photo-frame {
+  width: min(640px, 82vw);
+  aspect-ratio: 16 / 9;
+}
+
+.slide-centered-plate .plate-bottom-bar {
+  width: min(820px, 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .h-work-chrome {
+    padding-top: 4rem;
+  }
+
+  .slide-magazine,
+  .slide-split-poster,
+  .slide-panorama .pano-bottom {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .slide-magazine .mag-title {
+    margin-left: 0;
+    font-size: 2.8rem;
+  }
+
+  .slide-magazine .slide-photo-frame {
+    width: 210px;
+    margin-top: 0;
+  }
+
+  .slide-magazine .mag-badge-pos {
+    display: none;
+  }
+
+  .slide-split-poster .slide-photo-frame {
+    height: 220px;
+  }
+
+  .slide-split-poster .split-left {
+    height: auto;
+  }
+
+  .slide-centered-plate .plate-bottom-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Rich multi-tone editorial gradients across horizontal work slides (no flat solid block) */
+.h-work-track {
+  background: linear-gradient(
+    90deg,
+    #12090a 0%,
+    #0e0d10 26%,
+    #101114 48%,
+    #140d0c 72%,
+    #13090b 100%
+  );
+}
+
+.h-slide.h-layout-magazine {
+  background:
+    radial-gradient(ellipse 75% 85% at 18% 28%, rgba(196, 30, 36, 0.24) 0%, rgba(72, 14, 18, 0.18) 42%, transparent 72%),
+    radial-gradient(ellipse 55% 60% at 88% 82%, rgba(92, 68, 56, 0.14) 0%, transparent 65%);
+}
+
+.h-slide.h-layout-panorama {
+  background:
+    radial-gradient(ellipse 80% 65% at 78% 18%, rgba(92, 108, 128, 0.24) 0%, rgba(28, 32, 40, 0.26) 46%, transparent 75%),
+    radial-gradient(ellipse 60% 70% at 12% 85%, rgba(196, 30, 36, 0.16) 0%, transparent 68%);
+}
+
+.h-slide.h-layout-split-poster {
+  background:
+    radial-gradient(ellipse 68% 82% at 18% 72%, rgba(168, 124, 92, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 80% at 86% 24%, rgba(196, 30, 36, 0.22) 0%, rgba(56, 12, 16, 0.16) 45%, transparent 72%);
+}
+
+.h-slide.h-layout-centered-plate {
+  background:
+    radial-gradient(ellipse 62% 62% at 50% 48%, rgba(196, 30, 36, 0.24) 0%, rgba(54, 16, 22, 0.28) 48%, transparent 76%),
+    radial-gradient(ellipse 80% 45% at 50% 100%, rgba(72, 64, 58, 0.18) 0%, transparent 70%);
+}

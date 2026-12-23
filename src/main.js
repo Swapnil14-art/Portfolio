@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import credentialsData from './data/credentials.json';
+import projectsData from './data/projects.json';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 gsap.registerPlugin(ScrollTrigger);
@@ -242,16 +243,28 @@ function setupRedString() {
 
   if (!start || !finale) return;
 
-  // Compute remaining page points after #about
+  // Compute remaining page points after #about (single continuous main string flows through #work pin-spacer!)
   const tailPoints = [];
-  if (!isMobile) {
-    ['p1', 'p2', 'p3', 'p4'].forEach((id) => {
-      const pt = getAnchorPoint(id);
-      const row = document.querySelector(`[data-thread-anchor="${id}"]`)?.closest('.project-row');
-      if (pt && row && !row.classList.contains('is-hidden')) {
-        tailPoints.push(pt);
-      }
-    });
+  const workSection = document.getElementById('work');
+  if (workSection && !isMobile) {
+    // Use the pin-spacer height when pinned so the ORIGINAL red string weaves across the viewport during horizontal scroll
+    const workContainer = workSection.parentElement?.classList.contains('pin-spacer')
+      ? workSection.parentElement
+      : workSection;
+    const wRect = workContainer.getBoundingClientRect();
+    const wTop = wRect.top - wrapRect.top;
+    const wH = wRect.height;
+
+    const slideCount = Math.max(1, Array.isArray(projectsData) ? projectsData.length : 4);
+    const steps = slideCount * 2;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const y = wTop + 140 + t * Math.max(200, wH - 280);
+      // Sweeping realistic S-curves with subtle asymmetric tension across the viewport
+      const sway = Math.sin(t * slideCount * Math.PI * 1.15);
+      const x = totalWidth * (0.5 + sway * 0.34);
+      tailPoints.push({ x, y });
+    }
   }
   if (stack) tailPoints.push(stack);
 
@@ -385,33 +398,229 @@ function setupRedString() {
   });
 }
 
-// 6. Interactive Project Filters & Expandable Architecture
-document.querySelectorAll('#project-filters .filter-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#project-filters .filter-btn').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    const filter = btn.dataset.filter;
-    document.querySelectorAll('.project-row').forEach((row) => {
-      const match = filter === 'all' || row.dataset.category === filter;
-      row.classList.toggle('is-hidden', !match);
-    });
-    setupRedString();
-    ScrollTrigger.refresh();
-  });
-});
+// 6. Horizontal Scroll Editorial Projects Gallery (src/data/projects.json)
+const WORK_LAYOUTS = ['magazine', 'panorama', 'split-poster', 'centered-plate'];
+let hWorkTrigger = null;
 
-document.querySelectorAll('.toggle-detail-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const row = btn.closest('.work-row');
-    if (!row) return;
-    const expanded = row.classList.toggle('expanded');
-    btn.setAttribute('aria-expanded', String(expanded));
-    setTimeout(() => {
-      setupRedString();
-      ScrollTrigger.refresh();
-    }, 320);
+function createPhotoMarkup(item, num) {
+  const caption = item.imageCaption || `FIG. ${num} — ${item.title}`;
+  if (item.image) {
+    return `
+      <div class="slide-photo-frame">
+        <img class="slide-photo-img" src="${item.image}" alt="${item.title}" loading="lazy" />
+      </div>
+    `;
+  }
+  return `
+    <div class="slide-photo-frame">
+      <div class="slide-photo-placeholder">
+        <span class="mono ph-code">${caption}</span>
+        <span class="mono ph-hint">Set "image" in src/data/projects.json</span>
+      </div>
+    </div>
+  `;
+}
+
+function createRotatingBadge(url, idx) {
+  const id = `badge-circle-${idx}`;
+  return `
+    <a href="${url || 'https://github.com'}" target="_blank" rel="noreferrer" class="rotating-badge-link" aria-label="View project source">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <path id="${id}" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+        </defs>
+        <text fill="currentColor" font-family="JetBrains Mono, monospace" font-size="8.2" letter-spacing="2.4">
+          <textPath href="#${id}">VIEW SOURCE &bull; EXPLORE PROJECT &bull; </textPath>
+        </text>
+      </svg>
+      <span class="badge-plus" aria-hidden="true">+</span>
+    </a>
+  `;
+}
+
+function buildSlideInnerHTML(item, idx, num, layout) {
+  const photo = createPhotoMarkup(item, num);
+  const badge = createRotatingBadge(item.sourceUrl, idx);
+  const href = item.sourceUrl || 'https://github.com';
+
+  if (layout === 'magazine') {
+    return `
+      <div class="slide-magazine">
+        <div class="mag-halo" aria-hidden="true"></div>
+        ${photo}
+        <div class="mag-badge-pos">${badge}</div>
+        <div class="mag-content">
+          <div>
+            <span class="mono slide-kicker">${item.category} &middot; ${item.year}</span>
+            <h3 class="mag-title">${item.title}</h3>
+          </div>
+          <div class="mag-cols">
+            <p class="slide-copy">${item.description || ''}</p>
+            <p class="slide-copy-muted">${item.secondary || ''}</p>
+          </div>
+          <div class="mag-foot">
+            <div>
+              <span class="mono spec-label">Outcome</span>
+              <span class="spec-val">${item.outcome || ''}</span>
+            </div>
+            <div class="slide-big-num"><span>*</span>${num}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (layout === 'panorama') {
+    return `
+      <div class="slide-panorama">
+        ${photo}
+        <div class="pano-bottom">
+          <div>
+            <span class="mono slide-kicker">${item.category} &middot; ${item.year}</span>
+            <h3 class="pano-title">${item.title}</h3>
+            <p class="slide-copy-muted" style="margin-top:0.55rem">${item.subtitle || ''}</p>
+          </div>
+          <div class="pano-specs">
+            <p class="slide-copy">${item.description || ''}</p>
+            <div>
+              <span class="mono spec-label">Stack &amp; Outcome</span>
+              <span class="spec-val">${item.stack || ''} &mdash; ${item.outcome || ''}</span>
+            </div>
+            <a href="${href}" target="_blank" rel="noreferrer" class="text-link mono" style="align-self:flex-start">Source &nearr;</a>
+          </div>
+          <div class="slide-big-num"><span>*</span>${num}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (layout === 'split-poster') {
+    return `
+      <div class="slide-split-poster">
+        <div class="split-left">
+          <div>
+            <span class="mono slide-kicker">${item.category} &middot; ${item.year}</span>
+            <h3 class="split-title">${item.title}</h3>
+            <p class="slide-copy">${item.description || ''}</p>
+            <div class="split-ledger">
+              <div class="split-ledger-row">
+                <span class="mono" style="color:var(--ink-muted)">Outcome</span>
+                <span>${item.outcome || ''}</span>
+              </div>
+              <div class="split-ledger-row">
+                <span class="mono" style="color:var(--ink-muted)">Stack</span>
+                <span>${item.stack || ''}</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem">
+            <div class="slide-big-num"><span>*</span>${num}</div>
+            <a href="${href}" target="_blank" rel="noreferrer" class="text-link mono">View Source &nearr;</a>
+          </div>
+        </div>
+        ${photo}
+      </div>
+    `;
+  }
+
+  // 'centered-plate'
+  return `
+    <div class="slide-centered-plate">
+      <div>
+        <span class="mono slide-kicker">${item.category} &middot; ${item.year}</span>
+        <h3 class="plate-top-title">${item.title}</h3>
+      </div>
+      ${photo}
+      <div class="plate-bottom-bar">
+        <p class="slide-copy" style="max-width:46ch">${item.description || ''}</p>
+        <div style="display:flex;align-items:center;gap:1.5rem;flex-shrink:0">
+          ${badge}
+          <div class="slide-big-num"><span>*</span>${num}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setupHorizontalWork() {
+  const section = document.getElementById('work');
+  const track = document.getElementById('h-work-track');
+  const counterEl = document.getElementById('h-work-counter');
+  const progressFill = document.getElementById('h-work-progress-fill');
+  const prevBtn = document.getElementById('h-work-prev');
+  const nextBtn = document.getElementById('h-work-next');
+  if (!section || !track || !Array.isArray(projectsData) || projectsData.length === 0) return;
+
+  track.querySelectorAll('.h-slide').forEach((el) => el.remove());
+
+  const totalSlides = projectsData.length;
+  projectsData.forEach((item, idx) => {
+    const layout = item.layout || WORK_LAYOUTS[idx % WORK_LAYOUTS.length];
+    const num = item.id || String(idx + 1).padStart(2, '0');
+    const slide = document.createElement('article');
+    slide.className = `h-slide h-layout-${layout}`;
+    slide.dataset.slideIndex = String(idx);
+    slide.innerHTML = buildSlideInnerHTML(item, idx, num, layout);
+    track.appendChild(slide);
+
+    if (cursorRing) {
+      slide.querySelectorAll('a, button').forEach((el) => {
+        el.addEventListener('mouseenter', () => cursorRing.classList.add('hovered'));
+        el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
+      });
+    }
   });
-});
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const maxScrollX = Math.max(0, (totalSlides - 1) * vw);
+
+  if (hWorkTrigger) hWorkTrigger.kill();
+
+  gsap.set(track, { x: 0 });
+  if (counterEl) counterEl.textContent = `*01 / ${String(totalSlides).padStart(2, '0')}`;
+
+  hWorkTrigger = ScrollTrigger.create({
+    trigger: section,
+    start: 'top top',
+    end: () => `+=${Math.max(vh, maxScrollX)}`,
+    pin: true,
+    scrub: 0.45,
+    invalidateOnRefresh: true,
+    onUpdate: (self) => {
+      const p = self.progress;
+      gsap.set(track, { x: -p * maxScrollX });
+
+      if (progressFill) progressFill.style.width = `${(p * 100).toFixed(2)}%`;
+
+      const currentSlide = Math.min(totalSlides, Math.round(p * (totalSlides - 1)) + 1);
+      if (counterEl) {
+        counterEl.textContent = `*${String(currentSlide).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+      }
+    }
+  });
+
+  const jumpToSlide = (targetIdx) => {
+    if (!hWorkTrigger) return;
+    const clamped = Math.max(0, Math.min(totalSlides - 1, targetIdx));
+    const ratio = totalSlides > 1 ? clamped / (totalSlides - 1) : 0;
+    const scrollTarget = hWorkTrigger.start + ratio * (hWorkTrigger.end - hWorkTrigger.start);
+    lenis.scrollTo(scrollTarget, { duration: 1.0 });
+  };
+
+  if (prevBtn) {
+    prevBtn.onclick = () => {
+      const curr = Math.round((hWorkTrigger?.progress || 0) * (totalSlides - 1));
+      jumpToSlide(curr - 1);
+    };
+  }
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      const curr = Math.round((hWorkTrigger?.progress || 0) * (totalSlides - 1));
+      jumpToSlide(curr + 1);
+    };
+  }
+}
 
 // 7. JSON-Driven Scattered Tabletop Credentials + Pop-Up Detail Modal
 const DECK_THEMES = ['dark', 'light', 'accent'];
@@ -964,6 +1173,7 @@ function setupResumeBookAnimation() {
 // Initialize everything on load
 window.addEventListener('load', () => {
   setupHeroVideoScrub();
+  setupHorizontalWork();
   setupHandsFinale();
   setupResumeBookAnimation();
   setupRedString();
@@ -977,6 +1187,7 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(() => {
     renderHeroFrame(frameState.index);
     renderHandsFrame(handsState.index);
+    setupHorizontalWork();
     setupRedString();
     ScrollTrigger.refresh();
   }, 150);
