@@ -99,14 +99,15 @@ if (cursorDot && cursorRing && window.matchMedia('(hover: hover)').matches) {
   });
 }
 
-// 3. Scroll-Triggered Hero Frame Sequence Canvas (48 PNG frames)
+// 3. Smooth Scroll-Triggered Hero Frame Sequence Canvas (48 PNG frames, zero overlap)
 const heroCanvas = document.getElementById('hero-canvas');
+const heroCtx = heroCanvas ? heroCanvas.getContext('2d', { alpha: false }) : null;
 const TOTAL_HERO_FRAMES = 48;
 const heroFrames = [];
-const frameState = { index: 0 };
+const frameState = { index: 0, target: 0, lastDrawn: -1 };
 let heroScrubTrigger = null;
 
-function drawImageCover(ctx, img, canvasWidth, canvasHeight) {
+function drawImageCover(ctx, img, canvasWidth, canvasHeight, bgFill = '#000000') {
   const imgRatio = img.naturalWidth / img.naturalHeight;
   const canvasRatio = canvasWidth / canvasHeight;
   let drawWidth, drawHeight, offsetX, offsetY;
@@ -123,60 +124,78 @@ function drawImageCover(ctx, img, canvasWidth, canvasHeight) {
     offsetY = 0;
   }
 
-  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  // Solid fill + single discrete frame draw prevents any ghosting or overlap
+  ctx.fillStyle = bgFill;
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
   ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
 }
 
-function renderHeroFrame(idx) {
-  if (!heroCanvas) return;
-  const ctx = heroCanvas.getContext('2d');
-  if (!ctx) return;
+function sizeCanvas(canvas) {
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const targetW = Math.max(1, Math.round(rect.width * dpr));
+  const targetH = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+}
 
+function renderHeroFrame(idx, force = false) {
+  if (!heroCanvas || !heroCtx) return;
   const clamped = Math.max(0, Math.min(TOTAL_HERO_FRAMES - 1, Math.round(idx)));
+  if (!force && clamped === frameState.lastDrawn) return;
+
   const img = heroFrames[clamped];
   if (!img || !img.complete || img.naturalWidth === 0) return;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const rect = heroCanvas.getBoundingClientRect();
-  const targetW = Math.round(rect.width * dpr);
-  const targetH = Math.round(rect.height * dpr);
+  drawImageCover(heroCtx, img, heroCanvas.width, heroCanvas.height, '#0d0d0d');
+  frameState.lastDrawn = clamped;
+}
 
-  if (heroCanvas.width !== targetW || heroCanvas.height !== targetH) {
-    heroCanvas.width = targetW;
-    heroCanvas.height = targetH;
+function preloadSequence(dir, count, store, onFirstLoad) {
+  store.length = 0;
+  for (let i = 1; i <= count; i++) {
+    const img = new Image();
+    img.decoding = 'async';
+    const num = String(i).padStart(3, '0');
+    img.src = `${dir}/frame_${num}.png`;
+    if (i === 1 && onFirstLoad) {
+      img.onload = () => {
+        onFirstLoad();
+        if (img.decode) img.decode().catch(() => {});
+      };
+    } else if (img.decode) {
+      img.onload = () => img.decode().catch(() => {});
+    }
+    store.push(img);
   }
-
-  drawImageCover(ctx, img, heroCanvas.width, heroCanvas.height);
 }
 
 function setupHeroVideoScrub() {
   if (!heroCanvas) return;
 
-  for (let i = 1; i <= TOTAL_HERO_FRAMES; i++) {
-    const img = new Image();
-    const num = String(i).padStart(3, '0');
-    img.src = `/media/hero_video_frames/frame_${num}.png`;
-    if (i === 1) {
-      img.onload = () => renderHeroFrame(0);
-    }
-    heroFrames.push(img);
-  }
+  sizeCanvas(heroCanvas);
+  preloadSequence('/media/hero_video_frames', TOTAL_HERO_FRAMES, heroFrames, () => {
+    sizeCanvas(heroCanvas);
+    renderHeroFrame(0, true);
+  });
 
   if (heroScrubTrigger) heroScrubTrigger.kill();
 
   heroScrubTrigger = ScrollTrigger.create({
     trigger: '#hero',
     start: 'top top',
-    end: '+=180%',
+    end: '+=220%',
     pin: true,
-    scrub: 0.2,
+    scrub: true,
     onUpdate: (self) => {
-      const targetIdx = self.progress * (TOTAL_HERO_FRAMES - 1);
-      frameState.index = targetIdx;
-      renderHeroFrame(targetIdx);
+      frameState.target = self.progress * (TOTAL_HERO_FRAMES - 1);
     },
     onRefresh: () => {
-      renderHeroFrame(frameState.index);
+      sizeCanvas(heroCanvas);
+      renderHeroFrame(frameState.index, true);
       setupRedString();
     }
   });
@@ -1128,61 +1147,57 @@ if (resumeUploadInput) {
   });
 }
 
-// 13. Connecting Hands Scroll-Triggered Frame Sequence (68 PNG frames)
+// 13. Smooth Connecting Hands Scroll-Triggered Frame Sequence (68 PNG frames, zero overlap)
+const handsCanvasEl = document.getElementById('hands-canvas');
+const handsCtx = handsCanvasEl ? handsCanvasEl.getContext('2d', { alpha: false }) : null;
 const TOTAL_HANDS_FRAMES = 68;
 const handsFrames = [];
-const handsState = { index: 0 };
+const handsState = { index: 0, target: 0, lastDrawn: -1 };
 
-function renderHandsFrame(idx) {
-  const handsCanvas = document.getElementById('hands-canvas');
-  if (!handsCanvas) return;
-  const ctx = handsCanvas.getContext('2d');
-  if (!ctx) return;
-
+function renderHandsFrame(idx, force = false) {
+  if (!handsCanvasEl || !handsCtx) return;
   const clamped = Math.max(0, Math.min(TOTAL_HANDS_FRAMES - 1, Math.round(idx)));
+  if (!force && clamped === handsState.lastDrawn) return;
+
   const img = handsFrames[clamped];
   if (!img || !img.complete || img.naturalWidth === 0) return;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const rect = handsCanvas.getBoundingClientRect();
-  const targetW = Math.round(rect.width * dpr);
-  const targetH = Math.round(rect.height * dpr);
-
-  if (handsCanvas.width !== targetW || handsCanvas.height !== targetH) {
-    handsCanvas.width = targetW;
-    handsCanvas.height = targetH;
-  }
-
-  drawImageCover(ctx, img, handsCanvas.width, handsCanvas.height);
+  drawImageCover(handsCtx, img, handsCanvasEl.width, handsCanvasEl.height, '#000000');
+  handsState.lastDrawn = clamped;
 }
 
+// Unified silky-smooth frame-damping ticker (updates ONLY when integer frame changes)
+gsap.ticker.add(() => {
+  if (Math.abs(frameState.target - frameState.index) > 0.01) {
+    frameState.index += (frameState.target - frameState.index) * 0.14;
+    renderHeroFrame(frameState.index);
+  }
+  if (Math.abs(handsState.target - handsState.index) > 0.01) {
+    handsState.index += (handsState.target - handsState.index) * 0.14;
+    renderHandsFrame(handsState.index);
+  }
+});
+
 function setupHandsFinale() {
-  const handsCanvas = document.getElementById('hands-canvas');
   const aura = document.getElementById('hands-clasp-aura');
   const claspBadge = document.getElementById('clasp-badge');
 
-  if (!handsCanvas) return;
+  if (!handsCanvasEl) return;
 
-  for (let i = 1; i <= TOTAL_HANDS_FRAMES; i++) {
-    const img = new Image();
-    const num = String(i).padStart(3, '0');
-    img.src = `/media/Connecting_Hands/frame_${num}.png`;
-    if (i === 1) {
-      img.onload = () => renderHandsFrame(0);
-    }
-    handsFrames.push(img);
-  }
+  sizeCanvas(handsCanvasEl);
+  preloadSequence('/media/Connecting_Hands', TOTAL_HANDS_FRAMES, handsFrames, () => {
+    sizeCanvas(handsCanvasEl);
+    renderHandsFrame(0, true);
+  });
 
   ScrollTrigger.create({
     trigger: '#hands-stage',
-    start: 'top 82%',
-    end: 'center 46%',
-    scrub: 0.25,
+    start: 'top 90%',
+    end: 'center 32%',
+    scrub: true,
     onUpdate: (self) => {
       const p = self.progress;
-      const targetIdx = p * (TOTAL_HANDS_FRAMES - 1);
-      handsState.index = targetIdx;
-      renderHandsFrame(targetIdx);
+      handsState.target = p * (TOTAL_HANDS_FRAMES - 1);
 
       if (aura) {
         const glow = p <= 0.45 ? 0 : Math.min(1, (p - 0.45) / 0.45);
@@ -1192,7 +1207,10 @@ function setupHandsFinale() {
         claspBadge.classList.toggle('active', p > 0.85);
       }
     },
-    onRefresh: () => renderHandsFrame(handsState.index)
+    onRefresh: () => {
+      sizeCanvas(handsCanvasEl);
+      renderHandsFrame(handsState.index, true);
+    }
   });
 }
 
@@ -1355,8 +1373,10 @@ let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    renderHeroFrame(frameState.index);
-    renderHandsFrame(handsState.index);
+    sizeCanvas(heroCanvas);
+    sizeCanvas(handsCanvasEl);
+    renderHeroFrame(frameState.index, true);
+    renderHandsFrame(handsState.index, true);
     setupHorizontalWork();
     setupRedString();
     ScrollTrigger.refresh();
