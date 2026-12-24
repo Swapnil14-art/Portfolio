@@ -30,16 +30,50 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     const targetEl = document.querySelector(targetId);
     if (targetEl) {
       e.preventDefault();
-      lenis.scrollTo(targetEl, { offset: -20 });
+      if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
+      lenis.scrollTo(targetEl, { offset: -12 });
     }
   });
 });
 
-// 2. Custom Editorial Cursor & Magnetic Buttons
+// 1b. Mobile Editorial Menu Drawer
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileDrawer = document.getElementById('mobile-drawer');
+
+function closeMobileDrawer() {
+  if (!mobileDrawer || !mobileMenuBtn) return;
+  mobileDrawer.classList.remove('open');
+  mobileMenuBtn.classList.remove('open');
+  mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  mobileDrawer.setAttribute('aria-hidden', 'true');
+  lenis.start();
+}
+
+if (mobileMenuBtn && mobileDrawer) {
+  mobileMenuBtn.addEventListener('click', () => {
+    const isOpen = mobileDrawer.classList.toggle('open');
+    mobileMenuBtn.classList.toggle('open', isOpen);
+    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+    mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
+    if (isOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileDrawer.classList.contains('open')) {
+      closeMobileDrawer();
+    }
+  });
+}
+
+// 2. Custom Editorial Cursor & Magnetic Buttons (Desktop fine pointers only)
 const cursorDot = document.querySelector('.cursor-dot');
 const cursorRing = document.querySelector('.cursor-ring');
 
-if (cursorDot && cursorRing && window.matchMedia('(hover: hover)').matches) {
+if (cursorDot && cursorRing && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   let mouseX = window.innerWidth / 2;
   let mouseY = window.innerHeight / 2;
   let ringX = mouseX;
@@ -184,12 +218,14 @@ function setupHeroVideoScrub() {
 
   if (heroScrubTrigger) heroScrubTrigger.kill();
 
+  const isPhone = window.innerWidth <= 760;
   heroScrubTrigger = ScrollTrigger.create({
     trigger: '#hero',
     start: 'top top',
-    end: '+=220%',
+    end: () => (window.innerWidth <= 760 ? '+=145%' : '+=220%'),
     pin: true,
     scrub: true,
+    invalidateOnRefresh: true,
     onUpdate: (self) => {
       frameState.target = self.progress * (TOTAL_HERO_FRAMES - 1);
     },
@@ -199,6 +235,7 @@ function setupHeroVideoScrub() {
       setupRedString();
     }
   });
+  void isPhone;
 }
 
 // 4. Continuous Scroll-Triggered Red String Path Builder
@@ -262,11 +299,10 @@ function setupRedString() {
 
   if (!start || !finale) return;
 
-  // Compute remaining page points after #about (single continuous main string flows through #work pin-spacer!)
+  // Compute remaining page points after #about (single continuous main string flows through #work pin-spacer on BOTH desktop & phone!)
   const tailPoints = [];
   const workSection = document.getElementById('work');
-  if (workSection && !isMobile) {
-    // Use the pin-spacer height when pinned so the ORIGINAL red string weaves across the viewport during horizontal scroll
+  if (workSection) {
     const workContainer = workSection.parentElement?.classList.contains('pin-spacer')
       ? workSection.parentElement
       : workSection;
@@ -276,12 +312,13 @@ function setupRedString() {
 
     const slideCount = Math.max(1, Array.isArray(projectsData) ? projectsData.length : 4);
     const steps = slideCount * 2;
+    const amp = isMobile ? 0.28 : 0.34;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const y = wTop + 140 + t * Math.max(200, wH - 280);
+      const y = wTop + 110 + t * Math.max(200, wH - 220);
       // Sweeping realistic S-curves with subtle asymmetric tension across the viewport
       const sway = Math.sin(t * slideCount * Math.PI * 1.15);
-      const x = totalWidth * (0.5 + sway * 0.34);
+      const x = totalWidth * (0.5 + sway * amp);
       tailPoints.push({ x, y });
     }
   }
@@ -296,13 +333,13 @@ function setupRedString() {
       y: hRect.top - wrapRect.top + hRect.height * 0.28
     };
   }
-  tailPoints.push({ x: endPoint.x, y: endPoint.y - 75 });
+  tailPoints.push({ x: endPoint.x, y: endPoint.y - (isMobile ? 48 : 75) });
   tailPoints.push(endPoint);
 
   let topD = '';
   let mainD = '';
 
-  if (portraitFrame && !isMobile) {
+  if (portraitFrame) {
     const pRect = portraitFrame.getBoundingClientRect();
     const pLeft = pRect.left - wrapRect.left;
     const pRight = pRect.right - wrapRect.left;
@@ -310,47 +347,79 @@ function setupRedString() {
     const pW = pRect.width;
     const pH = pRect.height;
 
-    // 1. Upper path: drops from hero center, drapes organically past headline, tucks BEHIND right edge of photo
-    const entryX = pRight + 1;
-    const entryY = pTop + pH * 0.67;
-    const s1x = start.x + 28;
-    const s1y = pTop + pH * 0.22;
-    const s2x = pRight + 92;
-    const s2y = pTop + pH * 0.56;
-    topD = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${s1x.toFixed(1)} ${s1y.toFixed(1)}, ${s2x.toFixed(1)} ${s2y.toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+    if (!isMobile) {
+      // Desktop: drops from hero center, drapes organically past headline, tucks BEHIND right edge of photo
+      const entryX = pRight + 1;
+      const entryY = pTop + pH * 0.67;
+      const s1x = start.x + 28;
+      const s1y = pTop + pH * 0.22;
+      const s2x = pRight + 92;
+      const s2y = pTop + pH * 0.56;
+      topD = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${s1x.toFixed(1)} ${s1y.toFixed(1)}, ${s2x.toFixed(1)} ${s2y.toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
 
-    // 2. Lower path: emerges from behind LEFT edge, loops silk-like left, crosses IN FRONT across lower photo, drapes down into work
-    const exitX = pLeft - 1;
-    const exitY = pTop + pH * 0.7;
-    const loopCtrl1X = pLeft - 74;
-    const loopCtrl1Y = pTop + pH * 0.71;
-    const loopCtrl2X = pLeft - 72;
-    const loopCtrl2Y = pTop + pH * 0.81;
-    const loopEndX = pLeft - 6;
-    const loopEndY = pTop + pH * 0.815;
+      // Emerges from behind LEFT edge, loops silk-like left, crosses IN FRONT across lower photo
+      const exitX = pLeft - 1;
+      const exitY = pTop + pH * 0.7;
+      const loopCtrl1X = pLeft - 74;
+      const loopCtrl1Y = pTop + pH * 0.71;
+      const loopCtrl2X = pLeft - 72;
+      const loopCtrl2Y = pTop + pH * 0.81;
+      const loopEndX = pLeft - 6;
+      const loopEndY = pTop + pH * 0.815;
 
-    const frontEndX = pRight + 150;
-    const frontEndY = pTop + pH * 0.92;
-    const frontCtrl1X = pLeft + pW * 0.45;
-    const frontCtrl1Y = pTop + pH * 0.82;
-    const frontCtrl2X = pRight + 62;
-    const frontCtrl2Y = pTop + pH * 0.855;
+      const frontEndX = pRight + 150;
+      const frontEndY = pTop + pH * 0.92;
+      const frontCtrl1X = pLeft + pW * 0.45;
+      const frontCtrl1Y = pTop + pH * 0.82;
+      const frontCtrl2X = pRight + 62;
+      const frontCtrl2Y = pTop + pH * 0.855;
 
-    const dropDownX = pRight + 185;
-    const dropDownY = pTop + pH + 140;
+      const dropDownX = pRight + 185;
+      const dropDownY = pTop + pH + 140;
 
-    mainD =
-      `M ${exitX.toFixed(1)} ${exitY.toFixed(1)} ` +
-      `C ${loopCtrl1X.toFixed(1)} ${loopCtrl1Y.toFixed(1)}, ${loopCtrl2X.toFixed(1)} ${loopCtrl2Y.toFixed(1)}, ${loopEndX.toFixed(1)} ${loopEndY.toFixed(1)} ` +
-      `C ${frontCtrl1X.toFixed(1)} ${frontCtrl1Y.toFixed(1)}, ${frontCtrl2X.toFixed(1)} ${frontCtrl2Y.toFixed(1)}, ${frontEndX.toFixed(1)} ${frontEndY.toFixed(1)} ` +
-      `C ${(frontEndX + 28).toFixed(1)} ${(frontEndY + 55).toFixed(1)}, ${(dropDownX - 10).toFixed(1)} ${(dropDownY - 55).toFixed(1)}, ${dropDownX.toFixed(1)} ${dropDownY.toFixed(1)}`;
+      mainD =
+        `M ${exitX.toFixed(1)} ${exitY.toFixed(1)} ` +
+        `C ${loopCtrl1X.toFixed(1)} ${loopCtrl1Y.toFixed(1)}, ${loopCtrl2X.toFixed(1)} ${loopCtrl2Y.toFixed(1)}, ${loopEndX.toFixed(1)} ${loopEndY.toFixed(1)} ` +
+        `C ${frontCtrl1X.toFixed(1)} ${frontCtrl1Y.toFixed(1)}, ${frontCtrl2X.toFixed(1)} ${frontCtrl2Y.toFixed(1)}, ${frontEndX.toFixed(1)} ${frontEndY.toFixed(1)} ` +
+        `C ${(frontEndX + 28).toFixed(1)} ${(frontEndY + 55).toFixed(1)}, ${(dropDownX - 10).toFixed(1)} ${(dropDownY - 55).toFixed(1)}, ${dropDownX.toFixed(1)} ${dropDownY.toFixed(1)}`;
 
-    const restPoints = [{ x: dropDownX, y: dropDownY }, ...tailPoints];
-    for (let i = 0; i < restPoints.length - 1; i++) {
-      const p0 = restPoints[i];
-      const p1 = restPoints[i + 1];
-      const midY = (p0.y + p1.y) / 2;
-      mainD += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      const restPoints = [{ x: dropDownX, y: dropDownY }, ...tailPoints];
+      for (let i = 0; i < restPoints.length - 1; i++) {
+        const p0 = restPoints[i];
+        const p1 = restPoints[i + 1];
+        const midY = (p0.y + p1.y) / 2;
+        mainD += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
+    } else {
+      // Mobile: tight organic wrap around the stacked portrait photo, staying cleanly inside phone width
+      const edgePad = 14;
+      const rightEdge = Math.min(totalWidth - edgePad, pRight + 18);
+      const leftCurlX = Math.max(edgePad, pLeft - 24);
+      const entryX = pRight + 1;
+      const entryY = pTop + pH * 0.64;
+
+      topD =
+        `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} ` +
+        `C ${(start.x + 26).toFixed(1)} ${(pTop - 10).toFixed(1)}, ${rightEdge.toFixed(1)} ${(pTop + pH * 0.42).toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+
+      const exitX = pLeft - 1;
+      const exitY = pTop + pH * 0.68;
+      const dropX = totalWidth * 0.72;
+      const dropY = pTop + pH + 120;
+
+      mainD =
+        `M ${exitX.toFixed(1)} ${exitY.toFixed(1)} ` +
+        `C ${leftCurlX.toFixed(1)} ${(pTop + pH * 0.69).toFixed(1)}, ${leftCurlX.toFixed(1)} ${(pTop + pH * 0.8).toFixed(1)}, ${(pLeft + 2).toFixed(1)} ${(pTop + pH * 0.81).toFixed(1)} ` +
+        `C ${(pLeft + pW * 0.45).toFixed(1)} ${(pTop + pH * 0.82).toFixed(1)}, ${rightEdge.toFixed(1)} ${(pTop + pH * 0.86).toFixed(1)}, ${rightEdge.toFixed(1)} ${(pTop + pH * 0.94).toFixed(1)} ` +
+        `C ${rightEdge.toFixed(1)} ${(pTop + pH + 40).toFixed(1)}, ${(dropX + 12).toFixed(1)} ${(dropY - 45).toFixed(1)}, ${dropX.toFixed(1)} ${dropY.toFixed(1)}`;
+
+      const restPoints = [{ x: dropX, y: dropY }, ...(about ? [about] : []), ...tailPoints];
+      for (let i = 0; i < restPoints.length - 1; i++) {
+        const p0 = restPoints[i];
+        const p1 = restPoints[i + 1];
+        const midY = (p0.y + p1.y) / 2;
+        mainD += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
     }
   } else {
     const points = [start, { x: start.x, y: start.y + 90 }];
@@ -702,6 +771,9 @@ const SCATTER_SLOTS = [
 
 let activeCredentialIndex = 0;
 
+const MOBILE_TILT_PATTERN = [-2.2, 1.8, -1.5, 2.1];
+const MOBILE_SHIFT_PATTERN = [-6, 6, -4, 5];
+
 function layoutTabletopCards() {
   const deck = document.getElementById('credentials-deck');
   if (!deck) return;
@@ -710,6 +782,11 @@ function layoutTabletopCards() {
 
   if (window.innerWidth <= 760) {
     deck.style.minHeight = 'auto';
+    visibleCards.forEach((card, i) => {
+      card.style.setProperty('--tilt', `${MOBILE_TILT_PATTERN[i % MOBILE_TILT_PATTERN.length]}deg`);
+      card.style.setProperty('--mob-x', `${MOBILE_SHIFT_PATTERN[i % MOBILE_SHIFT_PATTERN.length]}px`);
+      card.style.setProperty('--z', String(i + 2));
+    });
     return;
   }
 
@@ -1215,26 +1292,55 @@ function setupHandsFinale() {
 }
 
 // 12b. 3D Book-Opening Scroll Animation for Resume Dossier
+let resumeBookTrigger = null;
+
 function setupResumeBookAnimation() {
   const bookCover = document.getElementById('book-cover');
   const bookStage = document.getElementById('book-stage');
   if (!bookCover || !bookStage) return;
 
-  gsap.fromTo(
-    bookCover,
-    { rotateY: 0, opacity: 1 },
-    {
-      rotateY: -160,
-      opacity: 0,
-      ease: 'power2.inOut',
-      scrollTrigger: {
-        trigger: bookStage,
-        start: 'top 92%',
-        end: 'top 42%',
-        scrub: 0.55
+  if (resumeBookTrigger) {
+    resumeBookTrigger.scrollTrigger?.kill();
+    resumeBookTrigger.kill();
+  }
+
+  const isPhone = window.innerWidth <= 760;
+  if (isPhone) {
+    // Flip smoothly upward on phones so the cover never overflows horizontally
+    gsap.set(bookCover, { transformOrigin: 'center top', rotateY: 0 });
+    resumeBookTrigger = gsap.fromTo(
+      bookCover,
+      { rotateX: 0, opacity: 1 },
+      {
+        rotateX: 112,
+        opacity: 0,
+        ease: 'power2.inOut',
+        scrollTrigger: {
+          trigger: bookStage,
+          start: 'top 90%',
+          end: 'top 44%',
+          scrub: 0.5
+        }
       }
-    }
-  );
+    );
+  } else {
+    gsap.set(bookCover, { transformOrigin: 'left center', rotateX: 0 });
+    resumeBookTrigger = gsap.fromTo(
+      bookCover,
+      { rotateY: 0, opacity: 1 },
+      {
+        rotateY: -160,
+        opacity: 0,
+        ease: 'power2.inOut',
+        scrollTrigger: {
+          trigger: bookStage,
+          start: 'top 92%',
+          end: 'top 42%',
+          scrub: 0.55
+        }
+      }
+    );
+  }
 }
 
 // 14. Ambient 'Your Name' (Kimi no Na wa) Starfield & Tiamat Comet Streak Canvas
@@ -1370,15 +1476,21 @@ window.addEventListener('load', () => {
 });
 
 let resizeTimer;
+let lastResizeWidth = window.innerWidth;
 window.addEventListener('resize', () => {
+  const widthChanged = Math.abs(window.innerWidth - lastResizeWidth) > 12;
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    // Ignore mobile browser URL-bar height-only changes to avoid mid-scroll jumps
+    if (!widthChanged && window.innerWidth <= 900) return;
+    lastResizeWidth = window.innerWidth;
     sizeCanvas(heroCanvas);
     sizeCanvas(handsCanvasEl);
     renderHeroFrame(frameState.index, true);
     renderHandsFrame(handsState.index, true);
     setupHorizontalWork();
+    setupResumeBookAnimation();
     setupRedString();
     ScrollTrigger.refresh();
-  }, 150);
+  }, 180);
 });
