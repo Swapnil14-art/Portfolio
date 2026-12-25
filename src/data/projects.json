@@ -12,7 +12,7 @@
     "stack": "TypeScript · Python · Celery · Docker",
     "sourceUrl": "https://github.com/Swapnil14-art/EMS",
     "liveUrl": "",
-    "image": "",
+    "images": [],
     "imageCaption": "FIG. 01 — EMS PLATFORM"
   },
   {
@@ -28,7 +28,7 @@
     "stack": "Python · LangGraph · Qdrant · Groq",
     "sourceUrl": "https://github.com/Swapnil14-art/PDF_RAG_CHATBOT",
     "liveUrl": "",
-    "image": "",
+    "images": [],
     "imageCaption": "FIG. 02 — POLICYIQ RAG"
   },
   {
@@ -44,7 +44,7 @@
     "stack": "Python · FastAPI · React 19 · YOLOv8s",
     "sourceUrl": "https://github.com/Adarsh1s/Commit-Crack",
     "liveUrl": "",
-    "image": "",
+    "images": [],
     "imageCaption": "FIG. 03 — AQUA SENTINEL"
   },
   {
@@ -60,7 +60,7 @@
     "stack": "TypeScript · MediaPipe · WASM · Canvas",
     "sourceUrl": "https://github.com/Swapnil14-art/HandFrame",
     "liveUrl": "https://hand-frame-ten.vercel.app",
-    "image": "",
+    "images": [],
     "imageCaption": "FIG. 04 — HANDFRAME ENGINE"
   },
   {
@@ -76,7 +76,7 @@
     "stack": "JavaScript · PLpgSQL · CSS · Vercel",
     "sourceUrl": "https://github.com/Swapnil14-art/ambiora-esports",
     "liveUrl": "https://ambiora-esports.vercel.app",
-    "image": "",
+    "images": [],
     "imageCaption": "FIG. 05 — AMBIORA ESPORTS"
   }
 ]

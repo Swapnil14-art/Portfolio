@@ -535,64 +535,83 @@ function setupRedString() {
   updateRedStringToViewport();
 }
 
-// Local persistent photo helpers (projects, certificates & profile)
-function readStoredPhoto(key) {
-  try {
-    return localStorage.getItem(key) || '';
-  } catch {
-    return '';
-  }
-}
-
-function saveStoredPhoto(key, file, onDone) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    const dataUrl = String(reader.result || '');
-    try {
-      localStorage.setItem(key, dataUrl);
-    } catch {
-      // If image exceeds localStorage quota, still preview for this session
-    }
-    onDone(dataUrl);
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeStoredPhoto(key) {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // ignore
-  }
-}
-
 // 6. Horizontal Scroll Editorial Projects Gallery (src/data/projects.json)
 const WORK_LAYOUTS = ['magazine', 'panorama', 'split-poster', 'centered-plate'];
 let hWorkTrigger = null;
 
+function getProjectImages(item) {
+  if (Array.isArray(item.images) && item.images.length > 0) return item.images.filter(Boolean);
+  if (item.image) return [item.image];
+  return [];
+}
+
 function createPhotoMarkup(item, num) {
   const caption = item.imageCaption || `FIG. ${num} — ${item.title}`;
-  const storageKey = `portfolio_photo_project_${num}`;
-  const src = readStoredPhoto(storageKey) || item.image || '';
-  const inputId = `project-photo-input-${num}`;
-  const hasPhoto = Boolean(src);
+  const imgs = getProjectImages(item);
+
+  // Always starts on images[0] on every load/reload (no localStorage persistence)
+  if (imgs.length > 0) {
+    const isMulti = imgs.length > 1;
+    const encoded = JSON.stringify(imgs).replace(/"/g, '&quot;');
+    return `
+      <div class="slide-photo-frame${isMulti ? ' is-clickable' : ''}" data-images="${encoded}" data-img-index="0"${isMulti ? ' role="button" tabindex="0" aria-label="Click to view next project image"' : ''}>
+        <img class="slide-photo-img" src="${imgs[0]}" alt="${item.title}" loading="lazy" />
+        ${isMulti ? `<div class="slide-gallery-counter mono"><span>1 / ${imgs.length}</span> &middot; Click</div>` : ''}
+      </div>
+    `;
+  }
 
   return `
-    <div class="slide-photo-frame" data-photo-key="${storageKey}">
-      ${hasPhoto ? `<img class="slide-photo-img" src="${src}" alt="${item.title}" loading="lazy" />` : `
-        <div class="slide-photo-placeholder">
-          <span class="mono ph-code">${caption}</span>
-          <span class="mono ph-hint">Click + Photo below or set "image" in projects.json</span>
-        </div>
-      `}
-      <div class="slide-photo-controls">
-        <label class="photo-upload-chip mono" for="${inputId}">${hasPhoto ? 'Change' : '+ Photo'}</label>
-        <input type="file" id="${inputId}" class="project-photo-input" data-project-id="${num}" accept="image/*" hidden />
-        <button class="photo-remove-chip mono project-photo-remove" type="button" data-project-id="${num}"${hasPhoto ? '' : ' hidden'}>&times;</button>
+    <div class="slide-photo-frame">
+      <div class="slide-photo-placeholder">
+        <span class="mono ph-code">${caption}</span>
+        <span class="mono ph-hint">Add paths to "images" in src/data/projects.json</span>
       </div>
     </div>
   `;
 }
+
+// Click or Enter/Space cycles through project images; always resets to index 0 on page reload
+function cycleProjectImage(frame) {
+  const raw = frame.dataset.images;
+  if (!raw) return;
+  let imgs = [];
+  try {
+    imgs = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (imgs.length <= 1) return;
+
+  const curr = Number(frame.dataset.imgIndex || 0);
+  const next = (curr + 1) % imgs.length;
+  frame.dataset.imgIndex = String(next);
+
+  const imgEl = frame.querySelector('.slide-photo-img');
+  if (imgEl) {
+    imgEl.classList.add('is-swapping');
+    setTimeout(() => {
+      imgEl.src = imgs[next];
+      imgEl.classList.remove('is-swapping');
+    }, 150);
+  }
+
+  const counterSpan = frame.querySelector('.slide-gallery-counter span');
+  if (counterSpan) counterSpan.textContent = `${next + 1} / ${imgs.length}`;
+}
+
+document.addEventListener('click', (e) => {
+  const frame = e.target.closest?.('.slide-photo-frame.is-clickable');
+  if (frame) cycleProjectImage(frame);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const frame = e.target.closest?.('.slide-photo-frame.is-clickable');
+  if (!frame) return;
+  e.preventDefault();
+  cycleProjectImage(frame);
+});
 
 function createRotatingBadge(url, idx) {
   const id = `badge-circle-${idx}`;
@@ -900,27 +919,16 @@ function openCredentialModal(idx) {
     }
   }
 
-  // Sync certificate photo showcase inside modal
-  const credPhotoKey = `portfolio_photo_cred_${num}`;
-  const credPhotoSrc = readStoredPhoto(credPhotoKey) || item.image || '';
+  // Read-only certificate photo (shown only if "image" is provided in credentials.json)
+  const credPhotoWrap = document.getElementById('cred-modal-photo-wrap');
   const credPhotoImg = document.getElementById('cred-modal-photo');
-  const credPhotoEmpty = document.getElementById('cred-modal-photo-empty');
-  const credPhotoRemove = document.getElementById('cred-modal-photo-remove');
-  const credPhotoLabel = document.querySelector('label[for="cred-modal-photo-input"]');
-
-  if (credPhotoImg && credPhotoEmpty && credPhotoRemove) {
-    if (credPhotoSrc) {
-      credPhotoImg.src = credPhotoSrc;
-      credPhotoImg.hidden = false;
-      credPhotoEmpty.hidden = true;
-      credPhotoRemove.hidden = false;
-      if (credPhotoLabel) credPhotoLabel.textContent = 'Change Photo';
+  if (credPhotoWrap && credPhotoImg) {
+    if (item.image) {
+      credPhotoImg.src = item.image;
+      credPhotoWrap.hidden = false;
     } else {
       credPhotoImg.removeAttribute('src');
-      credPhotoImg.hidden = true;
-      credPhotoEmpty.hidden = false;
-      credPhotoRemove.hidden = true;
-      if (credPhotoLabel) credPhotoLabel.textContent = '+ Upload Photo';
+      credPhotoWrap.hidden = true;
     }
   }
 
@@ -1038,122 +1046,17 @@ document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
   });
 });
 
-// 7b. Delegated Project Photo Upload & Remove (saved in localStorage)
-document.addEventListener('change', (e) => {
-  const input = e.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  if (!input.classList.contains('project-photo-input')) return;
-  const file = input.files?.[0];
-  const projId = input.dataset.projectId;
-  if (!file || !projId) return;
-
-  const key = `portfolio_photo_project_${projId}`;
-  saveStoredPhoto(key, file, (dataUrl) => {
-    const frame = input.closest('.slide-photo-frame');
-    if (!frame) return;
-    frame.querySelector('.slide-photo-placeholder')?.remove();
-    let img = frame.querySelector('.slide-photo-img');
-    if (!img) {
-      img = document.createElement('img');
-      img.className = 'slide-photo-img';
-      img.alt = `Project ${projId}`;
-      frame.prepend(img);
-    }
-    img.src = dataUrl;
-    const lbl = frame.querySelector(`label[for="project-photo-input-${projId}"]`);
-    if (lbl) lbl.textContent = 'Change';
-    const rm = frame.querySelector('.project-photo-remove');
-    if (rm) rm.hidden = false;
-  });
-});
-
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest?.('.project-photo-remove');
-  if (!btn) return;
-  const projId = btn.dataset.projectId;
-  if (!projId) return;
-  removeStoredPhoto(`portfolio_photo_project_${projId}`);
-  const item = projectsData.find((p, i) => (p.id || String(i + 1).padStart(2, '0')) === projId);
-  const frame = btn.closest('.slide-photo-frame');
-  if (!frame) return;
-  frame.querySelector('.slide-photo-img')?.remove();
-  if (!frame.querySelector('.slide-photo-placeholder')) {
-    const ph = document.createElement('div');
-    ph.className = 'slide-photo-placeholder';
-    ph.innerHTML = `<span class="mono ph-code">${item?.imageCaption || `FIG. ${projId}`}</span><span class="mono ph-hint">Click + Photo below or set "image" in projects.json</span>`;
-    frame.prepend(ph);
-  }
-  const lbl = frame.querySelector(`label[for="project-photo-input-${projId}"]`);
-  if (lbl) lbl.textContent = '+ Photo';
-  btn.hidden = true;
-});
-
-// 7c. Certificate Modal Photo Upload & Remove
-document.getElementById('cred-modal-photo-input')?.addEventListener('change', (e) => {
-  const file = e.target.files?.[0];
-  const item = credentialsData[activeCredentialIndex];
-  if (!file || !item) return;
-  const num = item.id || String(activeCredentialIndex + 1).padStart(2, '0');
-  const key = `portfolio_photo_cred_${num}`;
-  saveStoredPhoto(key, file, (dataUrl) => {
-    const img = document.getElementById('cred-modal-photo');
-    const empty = document.getElementById('cred-modal-photo-empty');
-    const rm = document.getElementById('cred-modal-photo-remove');
-    const lbl = document.querySelector('label[for="cred-modal-photo-input"]');
-    if (img) {
-      img.src = dataUrl;
-      img.hidden = false;
-    }
-    if (empty) empty.hidden = true;
-    if (rm) rm.hidden = false;
-    if (lbl) lbl.textContent = 'Change Photo';
-  });
-});
-
-document.getElementById('cred-modal-photo-remove')?.addEventListener('click', () => {
-  const item = credentialsData[activeCredentialIndex];
-  if (!item) return;
-  const num = item.id || String(activeCredentialIndex + 1).padStart(2, '0');
-  removeStoredPhoto(`portfolio_photo_cred_${num}`);
-  const img = document.getElementById('cred-modal-photo');
-  const empty = document.getElementById('cred-modal-photo-empty');
-  const rm = document.getElementById('cred-modal-photo-remove');
-  const lbl = document.querySelector('label[for="cred-modal-photo-input"]');
-  if (img) {
-    img.removeAttribute('src');
-    img.hidden = true;
-  }
-  if (empty) empty.hidden = false;
-  if (rm) rm.hidden = true;
-  if (lbl) lbl.textContent = '+ Upload Photo';
-});
-
-// 7d. Profile Portrait Photo Detection & Persistent Live Upload
+// 7b. Profile Portrait Photo Detection (read-only from media/profile.jpg)
 const profileFrame = document.getElementById('profile-portrait-frame');
 const profileImg = document.getElementById('profile-photo-img');
-const profileInput = document.getElementById('profile-photo-input');
 
 if (profileImg && profileFrame) {
-  const storedProfile = readStoredPhoto('portfolio_photo_profile');
-  if (storedProfile) profileImg.src = storedProfile;
-
   const markLoaded = () => profileFrame.classList.add('has-photo');
   const markMissing = () => profileFrame.classList.remove('has-photo');
 
   profileImg.addEventListener('load', markLoaded);
   profileImg.addEventListener('error', markMissing);
   if (profileImg.complete && profileImg.naturalWidth > 0) markLoaded();
-}
-
-if (profileInput && profileImg && profileFrame) {
-  profileInput.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    saveStoredPhoto('portfolio_photo_profile', file, (dataUrl) => {
-      profileImg.src = dataUrl;
-      profileFrame.classList.add('has-photo');
-    });
-  });
 }
 
 // 8. Animated Counter Metrics
@@ -1375,24 +1278,7 @@ async function parsePdfToResumeUI(source, labelText) {
   }
 }
 
-if (resumeUploadInput) {
-  resumeUploadInput.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const arrayBuffer = await file.arrayBuffer();
-    const blobUrl = URL.createObjectURL(file);
-    if (resumeDownloadBtn) {
-      resumeDownloadBtn.href = blobUrl;
-      resumeDownloadBtn.download = file.name;
-    }
-    if (cvOpenBtn) {
-      cvOpenBtn.href = blobUrl;
-    }
-    if (cvGrid) cvGrid.hidden = true;
-    if (resumeBody) resumeBody.hidden = false;
-    await parsePdfToResumeUI({ data: arrayBuffer }, file.name.toUpperCase());
-  });
-}
+// Resume PDF is read-only from /media/resume.pdf (no in-site upload allowed)
 
 // 13. Smooth Connecting Hands Scroll-Triggered Frame Sequence (68 PNG frames, zero overlap)
 const handsCanvasEl = document.getElementById('hands-canvas');

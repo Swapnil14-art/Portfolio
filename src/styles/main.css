@@ -3604,3 +3604,37 @@ body {
   gap: 1.15rem;
   flex-wrap: wrap;
 }
+
+/* Read-only multi-image click gallery for project slides */
+.slide-photo-frame.is-clickable {
+  cursor: pointer;
+}
+
+.slide-photo-img.is-swapping {
+  opacity: 0;
+  transform: scale(1.015);
+}
+
+.slide-gallery-counter {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  z-index: 10;
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  padding: 0.3rem 0.62rem;
+  background: rgba(9, 9, 9, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(230, 228, 223, 0.2);
+  color: var(--paper);
+  pointer-events: none;
+}
+
+.cred-modal-photo-wrap[hidden] {
+  display: none;
+}
+
+.portrait-tag {
+  color: var(--crimson);
+  font-size: 0.6rem;
+}

@@ -127,8 +127,7 @@
             </div>
             <figcaption class="plate-caption">
               <span class="mono">Fig. 01 &mdash; Swapnil Singh</span>
-              <label class="text-action mono" for="profile-photo-input">Replace photo</label>
-              <input type="file" id="profile-photo-input" accept="image/*" hidden />
+              <span class="mono portrait-tag">SWE &rsquo;28</span>
             </figcaption>
           </figure>
 
@@ -250,10 +249,6 @@
             <a id="resume-open-btn" href="/media/resume.pdf" target="_blank" rel="noreferrer" class="text-link mono">
               Open PDF &nearr;
             </a>
-            <label class="text-link mono upload-pdf-label" for="resume-upload-input">
-              Preview PDF &uarr;
-            </label>
-            <input type="file" id="resume-upload-input" accept="application/pdf" hidden />
             <a id="resume-download-btn" href="/media/resume.pdf" download="Swapnil_Singh_Resume.pdf"
               class="editorial-btn mono">
               Download PDF &nearr;
@@ -539,17 +534,9 @@
         <h3 class="cred-modal-title" id="cred-modal-title">Title</h3>
         <p class="cred-modal-highlight" id="cred-modal-highlight"></p>
 
-        <!-- Certificate Photo Showcase & Upload Control -->
-        <div class="cred-modal-photo-wrap" id="cred-modal-photo-wrap">
-          <img id="cred-modal-photo" class="cred-modal-photo" alt="Certificate preview" hidden />
-          <div class="cred-modal-photo-empty" id="cred-modal-photo-empty">
-            <span class="mono">No certificate image uploaded yet</span>
-          </div>
-          <div class="cred-modal-photo-bar">
-            <label class="photo-upload-chip mono" for="cred-modal-photo-input">+ Upload Photo</label>
-            <input type="file" id="cred-modal-photo-input" accept="image/*" hidden />
-            <button class="photo-remove-chip mono" id="cred-modal-photo-remove" type="button" hidden>Remove &times;</button>
-          </div>
+        <!-- Read-only Certificate Photo (shown only when "image" is set in credentials.json) -->
+        <div class="cred-modal-photo-wrap" id="cred-modal-photo-wrap" hidden>
+          <img id="cred-modal-photo" class="cred-modal-photo" alt="Certificate preview" />
         </div>
 
         <p class="cred-modal-details" id="cred-modal-details"></p>
