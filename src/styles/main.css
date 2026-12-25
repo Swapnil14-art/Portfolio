@@ -3805,3 +3805,66 @@ body {
     max-height: 32svh;
   }
 }
+
+/* =========================================================
+   MINIMAL EDITORIAL PRELOADER (HERO 48-FRAME GATE)
+   ========================================================= */
+body.is-loading {
+  overflow: hidden;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #090909;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+}
+
+.preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-inner {
+  width: min(260px, 78vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.preloader-brand {
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  color: var(--paper);
+}
+
+.preloader-track {
+  width: 100%;
+  height: 1px;
+  background: rgba(235, 231, 223, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+.preloader-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--crimson);
+  box-shadow: 0 0 12px rgba(196, 30, 36, 0.65);
+  transition: width 0.22s ease-out;
+}
+
+.preloader-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  color: var(--ink-muted);
+}

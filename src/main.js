@@ -188,33 +188,88 @@ function renderHeroFrame(idx, force = false) {
   frameState.lastDrawn = clamped;
 }
 
-function preloadSequence(dir, count, store, onFirstLoad) {
+function preloadSequence(dir, count, store, onFirstLoad, onProgress) {
   store.length = 0;
+  let settled = 0;
+  let finished = false;
+
+  const markSettled = () => {
+    settled++;
+    if (onProgress) onProgress(settled, count);
+    if (!finished && settled >= count) {
+      finished = true;
+    }
+  };
+
   for (let i = 1; i <= count; i++) {
     const img = new Image();
     img.decoding = 'async';
     const num = String(i).padStart(3, '0');
+    img.onload = () => {
+      if (i === 1 && onFirstLoad) onFirstLoad();
+      if (img.decode) {
+        img.decode().catch(() => {}).finally(markSettled);
+      } else {
+        markSettled();
+      }
+    };
+    img.onerror = markSettled;
     img.src = `${dir}/frame_${num}.png`;
-    if (i === 1 && onFirstLoad) {
-      img.onload = () => {
-        onFirstLoad();
-        if (img.decode) img.decode().catch(() => {});
-      };
-    } else if (img.decode) {
-      img.onload = () => img.decode().catch(() => {});
-    }
     store.push(img);
   }
+}
+
+function dismissPreloader() {
+  const preloader = document.getElementById('preloader');
+  if (!preloader || preloader.classList.contains('is-done')) return;
+  sizeCanvas(heroCanvas);
+  renderHeroFrame(0, true);
+  setTimeout(() => {
+    preloader.classList.add('is-done');
+    document.body.classList.remove('is-loading');
+    lenis.start();
+    ScrollTrigger.refresh();
+    setTimeout(() => {
+      preloader.hidden = true;
+    }, 700);
+  }, 220);
 }
 
 function setupHeroVideoScrub() {
   if (!heroCanvas) return;
 
+  const preloader = document.getElementById('preloader');
+  const preloaderFill = document.getElementById('preloader-fill');
+  const preloaderPct = document.getElementById('preloader-pct');
+  const preloaderCount = document.getElementById('preloader-count');
+
+  if (preloader) lenis.stop();
+
+  // Safety timeout so a stalled network never traps the visitor indefinitely
+  const safetyTimer = setTimeout(dismissPreloader, 12000);
+
   sizeCanvas(heroCanvas);
-  preloadSequence('/media/hero_video_frames', TOTAL_HERO_FRAMES, heroFrames, () => {
-    sizeCanvas(heroCanvas);
-    renderHeroFrame(0, true);
-  });
+  preloadSequence(
+    '/media/hero_video_frames',
+    TOTAL_HERO_FRAMES,
+    heroFrames,
+    () => {
+      sizeCanvas(heroCanvas);
+      renderHeroFrame(0, true);
+    },
+    (loaded, total) => {
+      const pct = Math.min(100, Math.round((loaded / total) * 100));
+      if (preloaderFill) preloaderFill.style.width = `${pct}%`;
+      if (preloaderPct) preloaderPct.textContent = `${pct}%`;
+      if (preloaderCount) {
+        preloaderCount.textContent = `${String(loaded).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      if (loaded >= total) {
+        clearTimeout(safetyTimer);
+        dismissPreloader();
+      }
+    }
+  );
 
   if (heroScrubTrigger) heroScrubTrigger.kill();
 

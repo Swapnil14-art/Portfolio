@@ -18,7 +18,21 @@
   <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
 
-<body>
+<body class="is-loading">
+  <!-- Minimal Editorial Preloader (waits for all 48 hero frames) -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="preloader-inner">
+      <span class="mono preloader-brand">Swapnil Singh</span>
+      <div class="preloader-track" aria-hidden="true">
+        <div class="preloader-fill" id="preloader-fill"></div>
+      </div>
+      <div class="preloader-meta mono">
+        <span id="preloader-count">00 / 48</span>
+        <span id="preloader-pct">0%</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle analog film grain, starlight/comet sky & minimal cursor -->
   <div class="film-grain" aria-hidden="true"></div>
   <canvas id="comet-sky-canvas" class="comet-sky-canvas" aria-hidden="true"></canvas>
