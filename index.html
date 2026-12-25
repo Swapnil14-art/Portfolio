@@ -54,7 +54,7 @@
     </nav>
     <div class="mobile-drawer-foot mono">
       <span>Swapnil Singh &mdash; SWE &rsquo;27</span>
-      <a href="mailto:hello@example.com">hello@example.com &nearr;</a>
+      <a href="mailto:wwhheeeellss2006@gmail.com">wwhheeeellss2006@gmail.com &nearr;</a>
     </div>
   </div>
 
@@ -147,15 +147,15 @@
             <dl class="ledger-table">
               <div class="ledger-line">
                 <dt class="mono">Education</dt>
-                <dd>B.Tech / B.S. in Software Engineering</dd>
+                <dd>B.Tech in Computer Science Engineering</dd>
               </div>
               <div class="ledger-line">
                 <dt class="mono">Cohort</dt>
-                <dd>Undergraduate &middot; Class of 2027</dd>
+                <dd>Undergraduate &middot; Class of 2028</dd>
               </div>
               <div class="ledger-line">
                 <dt class="mono">Focus</dt>
-                <dd>Distributed Backends &amp; Full-Stack Web</dd>
+                <dd>Distributed Backends &amp; Full-Stack Web &amp; Frontend</dd>
               </div>
               <div class="ledger-line">
                 <dt class="mono">Availability</dt>
@@ -235,66 +235,205 @@
       </div>
     </section>
 
-    <!-- 04. RESUME: HARDCOVER MONOGRAPH BOOK (LIVE FROM PDF) -->
+    <!-- 04. RESUME: EXECUTIVE TWO-COLUMN EDITORIAL CV SHEET -->
     <section id="resume" class="section resume-section">
       <div class="container">
         <div class="section-top-row reveal-up">
           <div>
             <span class="mono section-index">04 &mdash; 記録 // Curriculum Vitae</span>
             <h2 class="display-title">
-              The <em>dossier.</em>
+              Resume &amp; <em>experience.</em>
             </h2>
           </div>
 
           <div class="resume-actions">
+            <a id="resume-open-btn" href="/media/resume.pdf" target="_blank" rel="noreferrer" class="text-link mono">
+              Open PDF &nearr;
+            </a>
             <label class="text-link mono upload-pdf-label" for="resume-upload-input">
               Preview PDF &uarr;
             </label>
             <input type="file" id="resume-upload-input" accept="application/pdf" hidden />
-            <a id="resume-download-btn" href="/media/resume.pdf" download="Resume.pdf" class="editorial-btn mono">
+            <a id="resume-download-btn" href="/media/resume.pdf" download="Swapnil_Singh_Resume.pdf"
+              class="editorial-btn mono">
               Download PDF &nearr;
             </a>
           </div>
         </div>
 
-        <div class="book-stage" id="book-stage">
-          <div class="book-3d" id="book-3d">
-            <div class="book-ribbon" aria-hidden="true"></div>
+        <article class="cv-sheet reveal-up" id="cv-sheet">
+          <!-- Sheet Identity Header & Interactive Filter Tabs -->
+          <header class="cv-header">
+            <div class="cv-identity">
+              <h3 class="cv-name" id="cv-name">Swapnil Singh</h3>
+              <p class="cv-role mono" id="cv-role">B.Tech Computer Science Student &mdash; NMIMS MPSTME Shirpur
+                (2024&ndash;2028)</p>
+            </div>
+            <div class="cv-tabs text-filters" id="cv-tabs" role="tablist" aria-label="Resume view">
+              <button class="filter-btn mono active" data-cv-tab="all" type="button">Full CV</button>
+              <button class="filter-btn mono" data-cv-tab="work" type="button">Experience &amp; Projects</button>
+              <button class="filter-btn mono" data-cv-tab="profile" type="button">Skills &amp; Honors</button>
+            </div>
+          </header>
 
-            <div class="book-page book-page-left">
-              <div class="page-inner">
-                <span class="mono page-kicker">Edition &middot; 2026&ndash;2027</span>
-                <h3 class="page-left-title">Curriculum<br /><em>Vitae</em></h3>
-                <p class="page-left-desc">
-                  Parsed directly from your uploaded PDF file and typeset to match the rest of the
-                  monograph. Replace <code>media/resume.pdf</code> at any time to update.
+          <!-- Always-Visible 2-Column Editorial Resume Body (Auto-synced from PDF) -->
+          <div class="cv-grid" id="cv-grid">
+            <aside class="cv-sidebar" id="cv-sidebar">
+              <div class="cv-block" data-cv-group="profile">
+                <span class="mono cv-heading">About</span>
+                <p class="cv-text">
+                  Second-year Computer Science student focused on building real-world systems and
+                  scalable applications.
                 </p>
               </div>
-              <div class="dossier-status-line">
-                <span class="mono dossier-status" id="resume-source-status">Reading resume.pdf</span>
-              </div>
-            </div>
 
-            <div class="book-page book-page-right">
-              <div class="dossier-body" id="resume-parsed-body">
-                <p class="mono muted-note">Loading resume data&hellip;</p>
+              <div class="cv-block" data-cv-group="profile">
+                <span class="mono cv-heading">Contact</span>
+                <a class="cv-contact-link" href="mailto:swapnilsingh8288@gmail.com">swapnilsingh8288@gmail.com</a>
+                <a class="cv-contact-link" href="tel:+917507905838">+91-7507905838</a>
+                <a class="cv-contact-link" href="https://github.com/Swapnil14-art" target="_blank"
+                  rel="noreferrer">github.com/Swapnil14-art &nearr;</a>
+                <a class="cv-contact-link" href="https://www.linkedin.com/in/swapnil-singh-76883a329" target="_blank"
+                  rel="noreferrer">linkedin.com/in/swapnil-singh &nearr;</a>
               </div>
-            </div>
 
-            <div class="book-cover" id="book-cover">
-              <div class="cover-face cover-front">
-                <span class="mono cover-tag">Swapnil Singh</span>
-                <div class="cover-center">
-                  <span class="cover-rule" aria-hidden="true"></span>
-                  <h3 class="cover-title">Curriculum<br /><em>Vitae</em></h3>
-                  <span class="cover-rule" aria-hidden="true"></span>
+              <div class="cv-block" data-cv-group="profile">
+                <span class="mono cv-heading">Technical Skills</span>
+                <div class="cv-skill-list">
+                  <span class="cv-skill mono">Python</span>
+                  <span class="cv-skill mono">JavaScript</span>
+                  <span class="cv-skill mono">Next.js</span>
+                  <span class="cv-skill mono">Node.js</span>
+                  <span class="cv-skill mono">LangChain</span>
+                  <span class="cv-skill mono">MongoDB</span>
+                  <span class="cv-skill mono">Supabase</span>
+                  <span class="cv-skill mono">Vercel</span>
                 </div>
-                <span class="mono cover-footer">Scroll to open</span>
               </div>
-              <div class="cover-face cover-back"></div>
+
+              <div class="cv-block" data-cv-group="profile">
+                <span class="mono cv-heading">Education</span>
+                <p class="cv-entry-title">B.Tech Computer Science</p>
+                <p class="cv-entry-sub">NMIMS MPSTME Shirpur (2024&ndash;2028)</p>
+              </div>
+
+              <div class="cv-block" data-cv-group="profile">
+                <span class="mono cv-heading">Achievements</span>
+                <ul class="cv-bullets">
+                  <li>UNHRC (MUN) Delegate</li>
+                  <li>Google Cloud Study Jam</li>
+                  <li>DPS National Football Tournament</li>
+                </ul>
+              </div>
+            </aside>
+
+            <div class="cv-main" id="cv-main">
+              <div class="cv-block" data-cv-group="work">
+                <span class="mono cv-heading">Experience</span>
+                <div class="cv-entry">
+                  <div class="cv-entry-head">
+                    <h4 class="cv-entry-title">AI Intern &mdash; RIB Software</h4>
+                    <span class="mono cv-entry-date">Jun 15 &ndash; Jul 14, 2026</span>
+                  </div>
+                  <ul class="cv-bullets">
+                    <li>Built a PDF-based Retrieval-Augmented Generation (RAG) chatbot using LangChain, designing the
+                      full pipeline end-to-end from ingestion to response generation.</li>
+                    <li>Extracted and preprocessed data from PDF documents, implementing chunking strategies to prepare
+                      content for retrieval.</li>
+                    <li>Stored and queried chunked data using a vector database for semantic search.</li>
+                    <li>Implemented HyDE (Hypothetical Document Embeddings) to improve retrieval relevance and
+                      query-context matching.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="cv-block" data-cv-group="work">
+                <span class="mono cv-heading">Projects</span>
+
+                <div class="cv-entry">
+                  <div class="cv-entry-head">
+                    <h4 class="cv-entry-title">Event Management System (EMS)</h4>
+                    <span class="mono cv-entry-date">Ongoing</span>
+                  </div>
+                  <ul class="cv-bullets">
+                    <li>Designed and developed a centralized platform to manage event workflows, registrations, and
+                      real-time participant tracking.</li>
+                    <li>Cleared all approval processes; currently in final stage with the Campus Director, NMIMS Shirpur
+                      Campus.</li>
+                  </ul>
+                </div>
+
+                <div class="cv-entry">
+                  <div class="cv-entry-head">
+                    <h4 class="cv-entry-title">Campus Digital Leave Management (CampusGrid)</h4>
+                    <span class="mono cv-entry-date">Full-Stack</span>
+                  </div>
+                  <ul class="cv-bullets">
+                    <li>Built role-based Student, Warden, and Guard workflows covering PENDING &rarr; APPROVED &rarr;
+                      OUT &rarr; RETURNED.</li>
+                    <li>Developed QR-based token transit verification backed by Supabase authentication and validation
+                      layers.</li>
+                  </ul>
+                </div>
+
+                <div class="cv-entry">
+                  <div class="cv-entry-head">
+                    <h4 class="cv-entry-title">Ambiora Esports Platform</h4>
+                    <span class="mono cv-entry-date">Live &middot; Apr &rsquo;26</span>
+                  </div>
+                  <ul class="cv-bullets">
+                    <li>Deployed a live tournament platform with duplicate-preventing schema, RBAC leaderboards, and
+                      automated brackets reducing manual effort by 80&ndash;90%.</li>
+                    <li>Managed 40+ teams, 45+ players, and 25+ matches during the tech fest.</li>
+                  </ul>
+                </div>
+
+                <div class="cv-entry">
+                  <div class="cv-entry-head">
+                    <h4 class="cv-entry-title">PDF RAG Chatbot</h4>
+                    <span class="mono cv-entry-date">AI &middot; LangChain</span>
+                  </div>
+                  <ul class="cv-bullets">
+                    <li>End-to-end semantic QA over PDF documents using chunked vector retrieval and HyDE query
+                      enhancement.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="cv-block" data-cv-group="work">
+                <span class="mono cv-heading">Positions of Responsibility</span>
+                <div class="cv-entry">
+                  <div class="cv-entry-head">
+                    <h4 class="cv-entry-title">Technical Convener &mdash; AMBIORA TechFest</h4>
+                    <span class="mono cv-entry-date">Leadership</span>
+                  </div>
+                  <ul class="cv-bullets">
+                    <li>Led technical execution, live deployment, and troubleshooting for esports and tech events.</li>
+                  </ul>
+                </div>
+                <div class="cv-entry">
+                  <div class="cv-entry-head">
+                    <h4 class="cv-entry-title">Core Committee &mdash; Event Management &amp; CSI</h4>
+                    <span class="mono cv-entry-date">Campus</span>
+                  </div>
+                  <ul class="cv-bullets">
+                    <li>Organized hackathons, cybersecurity events, workshops, and esports tournaments end-to-end.</li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+
+          <!-- Uploaded Custom PDF Parsed View (hidden unless user picks a new PDF) -->
+          <div class="dossier-body cv-custom-parsed" id="resume-parsed-body" hidden></div>
+
+          <footer class="cv-sheet-foot">
+            <span class="mono" id="resume-source-status">Synced with media/resume.pdf</span>
+            <a href="/media/resume.pdf" download="Swapnil_Singh_Resume.pdf" class="text-link mono">
+              Download original PDF &nearr;
+            </a>
+          </footer>
+        </article>
       </div>
     </section>
 
@@ -342,9 +481,11 @@
               or a conversation about craft &mdash; the thread has brought us here.
             </p>
             <div class="footer-cta-row">
-              <a href="mailto:hello@example.com" class="editorial-btn primary mono">Say Hello &nearr;</a>
-              <a href="https://github.com" target="_blank" rel="noreferrer" class="text-link mono">GitHub &nearr;</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="text-link mono">LinkedIn &nearr;</a>
+              <a href="mailto:wwhheeeellss2006@gmail.com" class="editorial-btn primary mono">Say Hello &nearr;</a>
+              <a href="https://github.com/Swapnil14-art" target="_blank" rel="noreferrer" class="text-link mono">GitHub
+                &nearr;</a>
+              <a href="https://www.linkedin.com/in/swapnil-singh-76883a329/" target="_blank" rel="noreferrer"
+                class="text-link mono">LinkedIn &nearr;</a>
               <a href="#hero" class="text-link mono">Back to Top &uarr;</a>
             </div>
           </div>
@@ -359,14 +500,16 @@
             </div>
             <div class="footer-col">
               <span class="mono footer-col-title">Contact</span>
-              <a href="mailto:hello@example.com" class="footer-link">hello@example.com</a>
-              <a href="https://github.com" target="_blank" rel="noreferrer" class="footer-link">github.com/username</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="footer-link">linkedin.com/in/username</a>
+              <a href="mailto:wwhheeeellss2006@gmail.com" class="footer-link">wwhheeeellss2006@gmail.com</a>
+              <a href="https://github.com/Swapnil14-art" target="_blank" rel="noreferrer"
+                class="footer-link">github.com/Swapnil14-art</a>
+              <a href="https://www.linkedin.com/in/swapnil-singh-76883a329/" target="_blank" rel="noreferrer"
+                class="footer-link">linkedin.com/in/swapnil-singh-76883a329</a>
             </div>
             <div class="footer-col">
               <span class="mono footer-col-title">Status</span>
               <p class="footer-info">Software Engineering Undergraduate</p>
-              <p class="footer-info">Class of 2027 &middot; Open to Internships</p>
+              <p class="footer-info">Class of 2028 &middot; Open to Internships</p>
               <p class="footer-info">Typically replies within 24 hours</p>
             </div>
           </div>
@@ -395,6 +538,20 @@
         <span class="mono cred-modal-num" id="cred-modal-num">No. 01</span>
         <h3 class="cred-modal-title" id="cred-modal-title">Title</h3>
         <p class="cred-modal-highlight" id="cred-modal-highlight"></p>
+
+        <!-- Certificate Photo Showcase & Upload Control -->
+        <div class="cred-modal-photo-wrap" id="cred-modal-photo-wrap">
+          <img id="cred-modal-photo" class="cred-modal-photo" alt="Certificate preview" hidden />
+          <div class="cred-modal-photo-empty" id="cred-modal-photo-empty">
+            <span class="mono">No certificate image uploaded yet</span>
+          </div>
+          <div class="cred-modal-photo-bar">
+            <label class="photo-upload-chip mono" for="cred-modal-photo-input">+ Upload Photo</label>
+            <input type="file" id="cred-modal-photo-input" accept="image/*" hidden />
+            <button class="photo-remove-chip mono" id="cred-modal-photo-remove" type="button" hidden>Remove &times;</button>
+          </div>
+        </div>
+
         <p class="cred-modal-details" id="cred-modal-details"></p>
         <div class="cred-modal-skills" id="cred-modal-skills"></div>
       </div>

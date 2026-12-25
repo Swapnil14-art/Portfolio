@@ -535,24 +535,60 @@ function setupRedString() {
   updateRedStringToViewport();
 }
 
+// Local persistent photo helpers (projects, certificates & profile)
+function readStoredPhoto(key) {
+  try {
+    return localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveStoredPhoto(key, file, onDone) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = String(reader.result || '');
+    try {
+      localStorage.setItem(key, dataUrl);
+    } catch {
+      // If image exceeds localStorage quota, still preview for this session
+    }
+    onDone(dataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeStoredPhoto(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
 // 6. Horizontal Scroll Editorial Projects Gallery (src/data/projects.json)
 const WORK_LAYOUTS = ['magazine', 'panorama', 'split-poster', 'centered-plate'];
 let hWorkTrigger = null;
 
 function createPhotoMarkup(item, num) {
   const caption = item.imageCaption || `FIG. ${num} — ${item.title}`;
-  if (item.image) {
-    return `
-      <div class="slide-photo-frame">
-        <img class="slide-photo-img" src="${item.image}" alt="${item.title}" loading="lazy" />
-      </div>
-    `;
-  }
+  const storageKey = `portfolio_photo_project_${num}`;
+  const src = readStoredPhoto(storageKey) || item.image || '';
+  const inputId = `project-photo-input-${num}`;
+  const hasPhoto = Boolean(src);
+
   return `
-    <div class="slide-photo-frame">
-      <div class="slide-photo-placeholder">
-        <span class="mono ph-code">${caption}</span>
-        <span class="mono ph-hint">Set "image" in src/data/projects.json</span>
+    <div class="slide-photo-frame" data-photo-key="${storageKey}">
+      ${hasPhoto ? `<img class="slide-photo-img" src="${src}" alt="${item.title}" loading="lazy" />` : `
+        <div class="slide-photo-placeholder">
+          <span class="mono ph-code">${caption}</span>
+          <span class="mono ph-hint">Click + Photo below or set "image" in projects.json</span>
+        </div>
+      `}
+      <div class="slide-photo-controls">
+        <label class="photo-upload-chip mono" for="${inputId}">${hasPhoto ? 'Change' : '+ Photo'}</label>
+        <input type="file" id="${inputId}" class="project-photo-input" data-project-id="${num}" accept="image/*" hidden />
+        <button class="photo-remove-chip mono project-photo-remove" type="button" data-project-id="${num}"${hasPhoto ? '' : ' hidden'}>&times;</button>
       </div>
     </div>
   `;
@@ -599,6 +635,7 @@ function buildSlideInnerHTML(item, idx, num, layout) {
             <div>
               <span class="mono spec-label">Outcome</span>
               <span class="spec-val">${item.outcome || ''}</span>
+              ${item.liveUrl ? `<div class="slide-live-links" style="margin-top:0.45rem"><a href="${item.liveUrl}" target="_blank" rel="noreferrer" class="text-link mono">Live Demo &nearr;</a><a href="${href}" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a></div>` : ''}
             </div>
             <div class="slide-big-num"><span>*</span>${num}</div>
           </div>
@@ -623,7 +660,10 @@ function buildSlideInnerHTML(item, idx, num, layout) {
               <span class="mono spec-label">Stack &amp; Outcome</span>
               <span class="spec-val">${item.stack || ''} &mdash; ${item.outcome || ''}</span>
             </div>
-            <a href="${href}" target="_blank" rel="noreferrer" class="text-link mono" style="align-self:flex-start">Source &nearr;</a>
+            <div class="slide-live-links">
+              ${item.liveUrl ? `<a href="${item.liveUrl}" target="_blank" rel="noreferrer" class="text-link mono">Live Demo &nearr;</a>` : ''}
+              <a href="${href}" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a>
+            </div>
           </div>
           <div class="slide-big-num"><span>*</span>${num}</div>
         </div>
@@ -652,7 +692,10 @@ function buildSlideInnerHTML(item, idx, num, layout) {
           </div>
           <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem">
             <div class="slide-big-num"><span>*</span>${num}</div>
-            <a href="${href}" target="_blank" rel="noreferrer" class="text-link mono">View Source &nearr;</a>
+            <div class="slide-live-links">
+              ${item.liveUrl ? `<a href="${item.liveUrl}" target="_blank" rel="noreferrer" class="text-link mono">Live Demo &nearr;</a>` : ''}
+              <a href="${href}" target="_blank" rel="noreferrer" class="text-link mono">View Source &nearr;</a>
+            </div>
           </div>
         </div>
         ${photo}
@@ -669,7 +712,10 @@ function buildSlideInnerHTML(item, idx, num, layout) {
       </div>
       ${photo}
       <div class="plate-bottom-bar">
-        <p class="slide-copy" style="max-width:46ch">${item.description || ''}</p>
+        <div>
+          <p class="slide-copy" style="max-width:46ch">${item.description || ''}</p>
+          ${item.liveUrl ? `<div class="slide-live-links" style="margin-top:0.55rem"><a href="${item.liveUrl}" target="_blank" rel="noreferrer" class="text-link mono">Live Demo &nearr;</a><a href="${href}" target="_blank" rel="noreferrer" class="text-link mono">Source &nearr;</a></div>` : ''}
+        </div>
         <div style="display:flex;align-items:center;gap:1.5rem;flex-shrink:0">
           ${badge}
           <div class="slide-big-num"><span>*</span>${num}</div>
@@ -854,6 +900,30 @@ function openCredentialModal(idx) {
     }
   }
 
+  // Sync certificate photo showcase inside modal
+  const credPhotoKey = `portfolio_photo_cred_${num}`;
+  const credPhotoSrc = readStoredPhoto(credPhotoKey) || item.image || '';
+  const credPhotoImg = document.getElementById('cred-modal-photo');
+  const credPhotoEmpty = document.getElementById('cred-modal-photo-empty');
+  const credPhotoRemove = document.getElementById('cred-modal-photo-remove');
+  const credPhotoLabel = document.querySelector('label[for="cred-modal-photo-input"]');
+
+  if (credPhotoImg && credPhotoEmpty && credPhotoRemove) {
+    if (credPhotoSrc) {
+      credPhotoImg.src = credPhotoSrc;
+      credPhotoImg.hidden = false;
+      credPhotoEmpty.hidden = true;
+      credPhotoRemove.hidden = false;
+      if (credPhotoLabel) credPhotoLabel.textContent = 'Change Photo';
+    } else {
+      credPhotoImg.removeAttribute('src');
+      credPhotoImg.hidden = true;
+      credPhotoEmpty.hidden = false;
+      credPhotoRemove.hidden = true;
+      if (credPhotoLabel) credPhotoLabel.textContent = '+ Upload Photo';
+    }
+  }
+
   modal.hidden = false;
   lenis.stop();
 }
@@ -968,12 +1038,105 @@ document.querySelectorAll('#cred-filters .filter-btn').forEach((btn) => {
   });
 });
 
-// 7b. Profile Portrait Photo Detection & Live Preview Upload
+// 7b. Delegated Project Photo Upload & Remove (saved in localStorage)
+document.addEventListener('change', (e) => {
+  const input = e.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  if (!input.classList.contains('project-photo-input')) return;
+  const file = input.files?.[0];
+  const projId = input.dataset.projectId;
+  if (!file || !projId) return;
+
+  const key = `portfolio_photo_project_${projId}`;
+  saveStoredPhoto(key, file, (dataUrl) => {
+    const frame = input.closest('.slide-photo-frame');
+    if (!frame) return;
+    frame.querySelector('.slide-photo-placeholder')?.remove();
+    let img = frame.querySelector('.slide-photo-img');
+    if (!img) {
+      img = document.createElement('img');
+      img.className = 'slide-photo-img';
+      img.alt = `Project ${projId}`;
+      frame.prepend(img);
+    }
+    img.src = dataUrl;
+    const lbl = frame.querySelector(`label[for="project-photo-input-${projId}"]`);
+    if (lbl) lbl.textContent = 'Change';
+    const rm = frame.querySelector('.project-photo-remove');
+    if (rm) rm.hidden = false;
+  });
+});
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest?.('.project-photo-remove');
+  if (!btn) return;
+  const projId = btn.dataset.projectId;
+  if (!projId) return;
+  removeStoredPhoto(`portfolio_photo_project_${projId}`);
+  const item = projectsData.find((p, i) => (p.id || String(i + 1).padStart(2, '0')) === projId);
+  const frame = btn.closest('.slide-photo-frame');
+  if (!frame) return;
+  frame.querySelector('.slide-photo-img')?.remove();
+  if (!frame.querySelector('.slide-photo-placeholder')) {
+    const ph = document.createElement('div');
+    ph.className = 'slide-photo-placeholder';
+    ph.innerHTML = `<span class="mono ph-code">${item?.imageCaption || `FIG. ${projId}`}</span><span class="mono ph-hint">Click + Photo below or set "image" in projects.json</span>`;
+    frame.prepend(ph);
+  }
+  const lbl = frame.querySelector(`label[for="project-photo-input-${projId}"]`);
+  if (lbl) lbl.textContent = '+ Photo';
+  btn.hidden = true;
+});
+
+// 7c. Certificate Modal Photo Upload & Remove
+document.getElementById('cred-modal-photo-input')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  const item = credentialsData[activeCredentialIndex];
+  if (!file || !item) return;
+  const num = item.id || String(activeCredentialIndex + 1).padStart(2, '0');
+  const key = `portfolio_photo_cred_${num}`;
+  saveStoredPhoto(key, file, (dataUrl) => {
+    const img = document.getElementById('cred-modal-photo');
+    const empty = document.getElementById('cred-modal-photo-empty');
+    const rm = document.getElementById('cred-modal-photo-remove');
+    const lbl = document.querySelector('label[for="cred-modal-photo-input"]');
+    if (img) {
+      img.src = dataUrl;
+      img.hidden = false;
+    }
+    if (empty) empty.hidden = true;
+    if (rm) rm.hidden = false;
+    if (lbl) lbl.textContent = 'Change Photo';
+  });
+});
+
+document.getElementById('cred-modal-photo-remove')?.addEventListener('click', () => {
+  const item = credentialsData[activeCredentialIndex];
+  if (!item) return;
+  const num = item.id || String(activeCredentialIndex + 1).padStart(2, '0');
+  removeStoredPhoto(`portfolio_photo_cred_${num}`);
+  const img = document.getElementById('cred-modal-photo');
+  const empty = document.getElementById('cred-modal-photo-empty');
+  const rm = document.getElementById('cred-modal-photo-remove');
+  const lbl = document.querySelector('label[for="cred-modal-photo-input"]');
+  if (img) {
+    img.removeAttribute('src');
+    img.hidden = true;
+  }
+  if (empty) empty.hidden = false;
+  if (rm) rm.hidden = true;
+  if (lbl) lbl.textContent = '+ Upload Photo';
+});
+
+// 7d. Profile Portrait Photo Detection & Persistent Live Upload
 const profileFrame = document.getElementById('profile-portrait-frame');
 const profileImg = document.getElementById('profile-photo-img');
 const profileInput = document.getElementById('profile-photo-input');
 
 if (profileImg && profileFrame) {
+  const storedProfile = readStoredPhoto('portfolio_photo_profile');
+  if (storedProfile) profileImg.src = storedProfile;
+
   const markLoaded = () => profileFrame.classList.add('has-photo');
   const markMissing = () => profileFrame.classList.remove('has-photo');
 
@@ -986,8 +1149,10 @@ if (profileInput && profileImg && profileFrame) {
   profileInput.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    profileImg.src = URL.createObjectURL(file);
-    profileFrame.classList.add('has-photo');
+    saveStoredPhoto('portfolio_photo_profile', file, (dataUrl) => {
+      profileImg.src = dataUrl;
+      profileFrame.classList.add('has-photo');
+    });
   });
 }
 
@@ -1220,6 +1385,11 @@ if (resumeUploadInput) {
       resumeDownloadBtn.href = blobUrl;
       resumeDownloadBtn.download = file.name;
     }
+    if (cvOpenBtn) {
+      cvOpenBtn.href = blobUrl;
+    }
+    if (cvGrid) cvGrid.hidden = true;
+    if (resumeBody) resumeBody.hidden = false;
     await parsePdfToResumeUI({ data: arrayBuffer }, file.name.toUpperCase());
   });
 }
@@ -1291,56 +1461,45 @@ function setupHandsFinale() {
   });
 }
 
-// 12b. 3D Book-Opening Scroll Animation for Resume Dossier
-let resumeBookTrigger = null;
+// 12b. Executive Resume Sheet Tabs + Live Custom PDF Upload Preview
+const cvGrid = document.getElementById('cv-grid');
+const cvOpenBtn = document.getElementById('resume-open-btn');
+
+document.querySelectorAll('#cv-tabs .filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#cv-tabs .filter-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.dataset.cvTab;
+    if (!cvGrid) return;
+    cvGrid.hidden = false;
+    if (resumeBody) resumeBody.hidden = true;
+    cvGrid.classList.remove('mode-work', 'mode-profile');
+    if (mode === 'work') cvGrid.classList.add('mode-work');
+    if (mode === 'profile') cvGrid.classList.add('mode-profile');
+    setupRedString();
+    ScrollTrigger.refresh();
+  });
+});
 
 function setupResumeBookAnimation() {
-  const bookCover = document.getElementById('book-cover');
-  const bookStage = document.getElementById('book-stage');
-  if (!bookCover || !bookStage) return;
-
-  if (resumeBookTrigger) {
-    resumeBookTrigger.scrollTrigger?.kill();
-    resumeBookTrigger.kill();
-  }
-
-  const isPhone = window.innerWidth <= 760;
-  if (isPhone) {
-    // Flip smoothly upward on phones so the cover never overflows horizontally
-    gsap.set(bookCover, { transformOrigin: 'center top', rotateY: 0 });
-    resumeBookTrigger = gsap.fromTo(
-      bookCover,
-      { rotateX: 0, opacity: 1 },
-      {
-        rotateX: 112,
-        opacity: 0,
-        ease: 'power2.inOut',
-        scrollTrigger: {
-          trigger: bookStage,
-          start: 'top 90%',
-          end: 'top 44%',
-          scrub: 0.5
-        }
+  // Executive CV sheet is now immediately visible with subtle entrance reveal
+  const sheet = document.getElementById('cv-sheet');
+  if (!sheet) return;
+  gsap.fromTo(
+    sheet,
+    { opacity: 0.85, y: 24 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: sheet,
+        start: 'top 90%',
+        once: true
       }
-    );
-  } else {
-    gsap.set(bookCover, { transformOrigin: 'left center', rotateX: 0 });
-    resumeBookTrigger = gsap.fromTo(
-      bookCover,
-      { rotateY: 0, opacity: 1 },
-      {
-        rotateY: -160,
-        opacity: 0,
-        ease: 'power2.inOut',
-        scrollTrigger: {
-          trigger: bookStage,
-          start: 'top 92%',
-          end: 'top 42%',
-          scrub: 0.55
-        }
-      }
-    );
-  }
+    }
+  );
 }
 
 // 14. Ambient 'Your Name' (Kimi no Na wa) Starfield & Tiamat Comet Streak Canvas
@@ -1471,7 +1630,6 @@ window.addEventListener('load', () => {
   setupHandsFinale();
   setupResumeBookAnimation();
   setupRedString();
-  parsePdfToResumeUI('/media/resume.pdf', 'RESUME.PDF');
   ScrollTrigger.refresh();
 });
 
