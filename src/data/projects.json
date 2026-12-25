@@ -5,14 +5,18 @@
     "subtitle": "Event Management System — NMIMS Shirpur",
     "category": "Full-Stack",
     "year": "2026",
-    "layout": "magazine",
+    "layout": "panorama",
     "description": "Enterprise campus platform built for 6 user roles to manage event proposals, multi-stage parallel approvals, real-time venue clash detection, and student registrations.",
     "secondary": "Automates lifecycle transitions (approved → ongoing → completed) via Celery Beat and generates post-event Word (.docx) reports automatically.",
     "outcome": "6 Roles · Multi-Tier Approvals",
     "stack": "TypeScript · Python · Celery · Docker",
     "sourceUrl": "https://github.com/Swapnil14-art/EMS",
     "liveUrl": "",
-    "images": [],
+    "images": [
+      "/media/Project Media/EMS/0.png",
+      "/media/Project Media/EMS/1.png",
+      "/media/Project Media/EMS/2.png"
+    ],
     "imageCaption": "FIG. 01 — EMS PLATFORM"
   },
   {
@@ -21,14 +25,18 @@
     "subtitle": "PDF RAG Chatbot — Enterprise HR Assistant",
     "category": "AI & RAG",
     "year": "2026",
-    "layout": "panorama",
+    "layout": "split-poster",
     "description": "Hybrid RAG assistant combining Dense + BM25 retrieval with Reciprocal Rank Fusion and Cross-Encoder reranking inside a LangGraph StateGraph with CRAG.",
     "secondary": "Delivers multi-turn grounded answers with full traceability via Qdrant vector search, Groq inference, Gradio UI, and LangSmith observability.",
     "outcome": "Hybrid RAG · LangGraph + CRAG",
     "stack": "Python · LangGraph · Qdrant · Groq",
     "sourceUrl": "https://github.com/Swapnil14-art/PDF_RAG_CHATBOT",
     "liveUrl": "",
-    "images": [],
+    "images": [
+      "/media/Project Media/ragpdf/0.png",
+      "/media/Project Media/ragpdf/1.png",
+      "/media/Project Media/ragpdf/2.png"
+    ],
     "imageCaption": "FIG. 02 — POLICYIQ RAG"
   },
   {
@@ -37,7 +45,7 @@
     "subtitle": "Underwater Sonar Object Detection — SIH 2026",
     "category": "Computer Vision",
     "year": "2026",
-    "layout": "split-poster",
+    "layout": "magazine",
     "description": "Smart India Hackathon 2026 (PS 26057) autonomous maritime acoustic intelligence platform for subsea hazard detection, acoustic shadow physics verification, and geospatial mapping.",
     "secondary": "Engineered for offline, air-gapped deployment with automated sonar preprocessing and real-time operator visualization.",
     "outcome": "SIH 2026 · Air-Gapped Ready",
@@ -59,8 +67,12 @@
     "outcome": "20+ Filters · 100% Client-Side",
     "stack": "TypeScript · MediaPipe · WASM · Canvas",
     "sourceUrl": "https://github.com/Swapnil14-art/HandFrame",
-    "liveUrl": "https://hand-frame-ten.vercel.app",
-    "images": [],
+    "liveUrl": "https://hand-frame-ten.vercel.app/",
+    "images": [
+      "/media/Project Media/HandFrame/0.png",
+      "/media/Project Media/HandFrame/1.jpg",
+      "/media/Project Media/HandFrame/2.png"
+    ],
     "imageCaption": "FIG. 04 — HANDFRAME ENGINE"
   },
   {
@@ -75,8 +87,11 @@
     "outcome": "Live at AMBIORA '26",
     "stack": "JavaScript · PLpgSQL · CSS · Vercel",
     "sourceUrl": "https://github.com/Swapnil14-art/ambiora-esports",
-    "liveUrl": "https://ambiora-esports.vercel.app",
-    "images": [],
+    "liveUrl": "https://swapnil14-art.vercel.app/live",
+    "images": [
+      "/media/Project Media/Esports/0.png",
+      "/media/Project Media/Esports/1.png"
+    ],
     "imageCaption": "FIG. 05 — AMBIORA ESPORTS"
   }
 ]

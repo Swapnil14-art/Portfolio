@@ -549,14 +549,22 @@ function createPhotoMarkup(item, num) {
   const caption = item.imageCaption || `FIG. ${num} — ${item.title}`;
   const imgs = getProjectImages(item);
 
-  // Always starts on images[0] on every load/reload (no localStorage persistence)
+  // Stack all images for zero-flash crossfade; always starts on images[0] on every load/reload
   if (imgs.length > 0) {
     const isMulti = imgs.length > 1;
-    const encoded = JSON.stringify(imgs).replace(/"/g, '&quot;');
+    const imgStack = imgs
+      .map(
+        (src, i) =>
+          `<img class="slide-photo-img slide-stack-img${i === 0 ? ' is-active' : ''}" src="${src}" alt="${item.title}${isMulti ? ` (${i + 1} of ${imgs.length})` : ''}" decoding="async"${i === 0 ? '' : ' loading="eager"'} />`
+      )
+      .join('');
+    const dots = isMulti
+      ? `<span class="slide-gallery-dots" aria-hidden="true">${imgs.map((_, i) => `<span class="gallery-dot${i === 0 ? ' is-active' : ''}"></span>`).join('')}</span>`
+      : '';
     return `
-      <div class="slide-photo-frame${isMulti ? ' is-clickable' : ''}" data-images="${encoded}" data-img-index="0"${isMulti ? ' role="button" tabindex="0" aria-label="Click to view next project image"' : ''}>
-        <img class="slide-photo-img" src="${imgs[0]}" alt="${item.title}" loading="lazy" />
-        ${isMulti ? `<div class="slide-gallery-counter mono"><span>1 / ${imgs.length}</span> &middot; Click</div>` : ''}
+      <div class="slide-photo-frame${isMulti ? ' is-clickable' : ''}" data-img-count="${imgs.length}" data-img-index="0"${isMulti ? ' role="button" tabindex="0" aria-label="Click to view next project image"' : ''}>
+        ${imgStack}
+        ${isMulti ? `<div class="slide-gallery-counter mono">${dots}<span class="gallery-num">1 / ${imgs.length}</span></div>` : ''}
       </div>
     `;
   }
@@ -571,33 +579,34 @@ function createPhotoMarkup(item, num) {
   `;
 }
 
-// Click or Enter/Space cycles through project images; always resets to index 0 on page reload
+// Dynamically fit the photo frame to the active image's true aspect ratio (no cropping, layout-safe bounds)
+function syncFrameAspect(frame, img) {
+  if (!frame || !img || !img.naturalWidth || !img.naturalHeight) return;
+  const rawRatio = img.naturalWidth / img.naturalHeight;
+  const safeRatio = Math.max(0.56, Math.min(2.35, rawRatio));
+  frame.style.aspectRatio = `${safeRatio.toFixed(3)}`;
+  frame.dataset.orientation = rawRatio > 1.08 ? 'landscape' : rawRatio < 0.92 ? 'portrait' : 'square';
+}
+
+// Smooth stacked crossfade on click or Enter/Space; always resets to index 0 on page reload
 function cycleProjectImage(frame) {
-  const raw = frame.dataset.images;
-  if (!raw) return;
-  let imgs = [];
-  try {
-    imgs = JSON.parse(raw);
-  } catch {
-    return;
-  }
-  if (imgs.length <= 1) return;
+  const stack = frame.querySelectorAll('.slide-stack-img');
+  if (stack.length <= 1) return;
 
   const curr = Number(frame.dataset.imgIndex || 0);
-  const next = (curr + 1) % imgs.length;
+  const next = (curr + 1) % stack.length;
   frame.dataset.imgIndex = String(next);
 
-  const imgEl = frame.querySelector('.slide-photo-img');
-  if (imgEl) {
-    imgEl.classList.add('is-swapping');
-    setTimeout(() => {
-      imgEl.src = imgs[next];
-      imgEl.classList.remove('is-swapping');
-    }, 150);
-  }
+  stack[curr]?.classList.remove('is-active');
+  stack[next]?.classList.add('is-active');
+  if (stack[next]?.complete) syncFrameAspect(frame, stack[next]);
 
-  const counterSpan = frame.querySelector('.slide-gallery-counter span');
-  if (counterSpan) counterSpan.textContent = `${next + 1} / ${imgs.length}`;
+  const dots = frame.querySelectorAll('.gallery-dot');
+  dots[curr]?.classList.remove('is-active');
+  dots[next]?.classList.add('is-active');
+
+  const counterNum = frame.querySelector('.gallery-num');
+  if (counterNum) counterNum.textContent = `${next + 1} / ${stack.length}`;
 }
 
 document.addEventListener('click', (e) => {
@@ -764,6 +773,25 @@ function setupHorizontalWork() {
     slide.dataset.slideIndex = String(idx);
     slide.innerHTML = buildSlideInnerHTML(item, idx, num, layout);
     track.appendChild(slide);
+
+    // Fit each slide's photo frame dynamically to its real image dimensions
+    const pFrame = slide.querySelector('.slide-photo-frame');
+    if (pFrame) {
+      const activeImg = pFrame.querySelector('.slide-stack-img.is-active');
+      if (activeImg) {
+        if (activeImg.complete && activeImg.naturalWidth > 0) {
+          syncFrameAspect(pFrame, activeImg);
+        } else {
+          activeImg.addEventListener('load', () => syncFrameAspect(pFrame, activeImg), { once: true });
+        }
+      }
+      // Also attach listeners for secondary images in case user clicks before they finish loading
+      pFrame.querySelectorAll('.slide-stack-img').forEach((im) => {
+        im.addEventListener('load', () => {
+          if (im.classList.contains('is-active')) syncFrameAspect(pFrame, im);
+        });
+      });
+    }
 
     if (cursorRing) {
       slide.querySelectorAll('a, button').forEach((el) => {
