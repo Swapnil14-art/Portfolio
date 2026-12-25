@@ -50,7 +50,6 @@ function serveMediaFolderPlugin() {
     },
     closeBundle() {
       const outMediaDir = path.resolve(__dirname, 'dist/media');
-      if (!fs.existsSync(mediaDir)) return;
       const copySafe = (srcDir, destDir) => {
         fs.mkdirSync(destDir, { recursive: true });
         for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
@@ -69,7 +68,21 @@ function serveMediaFolderPlugin() {
           }
         }
       };
-      copySafe(mediaDir, outMediaDir);
+      if (fs.existsSync(mediaDir)) copySafe(mediaDir, outMediaDir);
+
+      // Also copy any image files placed directly in the project root (e.g., certificate photos)
+      const rootDir = __dirname;
+      const distDir = path.resolve(__dirname, 'dist');
+      const imgExts = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+      for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        if (!imgExts.has(path.extname(entry.name).toLowerCase())) continue;
+        try {
+          fs.copyFileSync(path.join(rootDir, entry.name), path.join(distDir, entry.name));
+        } catch {
+          // ignore
+        }
+      }
     }
   };
 }

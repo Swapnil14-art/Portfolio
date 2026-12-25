@@ -1002,10 +1002,16 @@ function openCredentialModal(idx) {
     }
   }
 
-  // Read-only certificate photo (shown only if "image" is provided in credentials.json)
+  // Read-only certificate photo (shown in full when "image" is set in credentials.json; hides cleanly if missing)
   const credPhotoWrap = document.getElementById('cred-modal-photo-wrap');
   const credPhotoImg = document.getElementById('cred-modal-photo');
   if (credPhotoWrap && credPhotoImg) {
+    credPhotoImg.onerror = () => {
+      credPhotoWrap.hidden = true;
+    };
+    credPhotoImg.onload = () => {
+      credPhotoWrap.hidden = false;
+    };
     if (item.image) {
       credPhotoImg.src = item.image;
       credPhotoWrap.hidden = false;
@@ -1016,6 +1022,9 @@ function openCredentialModal(idx) {
   }
 
   modal.hidden = false;
+  const dialog = document.getElementById('cred-modal-dialog');
+  if (dialog) dialog.scrollTop = 0;
+  document.body.classList.add('modal-open');
   lenis.stop();
 }
 
@@ -1023,6 +1032,7 @@ function closeCredentialModal() {
   const modal = document.getElementById('cred-modal');
   if (!modal) return;
   modal.hidden = true;
+  document.body.classList.remove('modal-open');
   lenis.start();
 }
 
